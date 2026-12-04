@@ -1,21 +1,55 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { FaSearch, FaMagic, FaShieldAlt, FaLeaf, FaComments } from 'react-icons/fa'
 import DestinationCard from '../../components/cards/DestinationCard'
 import HomestayCard from '../../components/cards/HomestayCard'
 import Button from '../../components/shared/Button'
-import { destinations } from '../../data/destinations'
+import api from '../../api/client'
 import { homestays } from '../../data/homestays'
 import { reviews } from '../../data/reviews'
 
-const popularDestinations = destinations.slice(0, 3)
 const featuredHomestays = homestays.slice(0, 3)
 const testimonials = reviews.slice(0, 3)
 
 export default function Home() {
   const [query, setQuery] = useState('')
+  const [popularDestinations, setPopularDestinations] = useState([])
+  const [popularDestinationsError, setPopularDestinationsError] = useState('')
   const navigate = useNavigate()
+
+  useEffect(() => {
+    let active = true
+
+    api
+      .get('/destinations/popular', { params: { limit: 3 } })
+      .then(({ data }) => {
+        if (!active) return
+
+        setPopularDestinations(
+          data.map((destination) => ({
+            id: String(destination.destination_id),
+            name: destination.destination_name,
+            region: destination.province,
+            rating: Number(destination.average_rating || 0),
+            reviewCount: destination.review_count || 0,
+            description: destination.description || '',
+            image: destination.images?.[0]?.image_url || null,
+            estimatedBudget: destination.estimated_budget_npr || 0,
+          }))
+        )
+      })
+      .catch((error) => {
+        console.error('Failed to load popular destinations:', error)
+        if (active) {
+          setPopularDestinationsError('Unable to load popular destinations.')
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -133,6 +167,11 @@ export default function Home() {
             <DestinationCard key={d.id} destination={d} />
           ))}
         </div>
+        {popularDestinationsError && (
+          <p role="alert" className="mt-5 text-sm text-red-600">
+            {popularDestinationsError}
+          </p>
+        )}
       </section>
 
       {/* Featured Homestays */}
