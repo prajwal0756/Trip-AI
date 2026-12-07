@@ -17,7 +17,7 @@ export default function Sidebar({ links, title = 'Dashboard' }) {
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-5 py-5">
         <Link to="/" className="font-display text-lg font-semibold text-ink-900 dark:text-sand-100">
-          Trip<span className="text-terracotta-500">AI</span>
+          Ghum<span className="text-terracotta-500">Antey</span>
         </Link>
         <button
           className="text-ink-700 dark:text-sand-100/70 lg:hidden"
@@ -84,7 +84,7 @@ export default function Sidebar({ links, title = 'Dashboard' }) {
       {/* Mobile top bar */}
       <div className="flex items-center justify-between bg-sand-100 text-ink-900 dark:bg-ink-900 dark:text-sand-100 px-4 py-3 lg:hidden">
         <Link to="/" className="font-display text-lg font-semibold">
-          Trip<span className="text-terracotta-500">AI</span>
+          Ghum<span className="text-terracotta-500">Antey</span>
         </Link>
         <button
           className="text-ink-900 dark:text-sand-100"

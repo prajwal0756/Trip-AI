@@ -273,8 +273,8 @@ let filtered = [...destinations]
         </p>
       </div>
 
-      <div className="mt-8 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm sm:flex-row sm:items-end">
-
+      {/* <div className="mt-8 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm sm:flex-row sm:items-end"> */}
+      <div className="mt-8 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm sm:grid sm:grid-cols-2 lg:flex lg:flex-row lg:items-end [&>div>select]:w-full lg:[&>div>select]:w-auto">
         <SearchBar
           value={query}
           onChange={handleFilterChange(setQuery)}
@@ -296,7 +296,8 @@ let filtered = [...destinations]
             }
           }}
           placeholder="Search destinations or regions…"
-          className="flex-1"
+          // className="flex-1"
+          className="flex-1 sm:col-span-2 lg:col-span-1"
         />
 
         <FilterSelect

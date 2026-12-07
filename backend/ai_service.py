@@ -1,5 +1,8 @@
 import os
 import secrets
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel

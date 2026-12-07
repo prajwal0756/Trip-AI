@@ -33,21 +33,21 @@ export default function Contact() {
             <FaEnvelope className="mt-1 text-teal-700" />
             <div>
               <p className="text-sm font-medium text-ink-900">Email</p>
-              <p className="text-sm text-ink-500">hello@tripai.example</p>
+              <p className="text-sm text-ink-500">ghumanteyy@gmail.com</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <FaPhone className="mt-1 text-teal-700" />
             <div>
               <p className="text-sm font-medium text-ink-900">Phone</p>
-              <p className="text-sm text-ink-500">+977 1-234-5678</p>
+              <p className="text-sm text-ink-500">+977 9745527068</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <FaMapMarkerAlt className="mt-1 text-teal-700" />
             <div>
               <p className="text-sm font-medium text-ink-900">Address</p>
-              <p className="text-sm text-ink-500">Biratnagar, Koshi Province, Nepal</p>
+              <p className="text-sm text-ink-500">Sunsari, Koshi Province, Nepal</p>
             </div>
           </div>
         </div>

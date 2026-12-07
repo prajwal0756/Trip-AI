@@ -13,7 +13,7 @@ import { useApp } from '../../context/AppContext'
 
 export default function HomestayCard({
   homestay,
-  showBookButton = true,
+  showBookButton = false,
   onBook,
 }) {
   const {
@@ -381,6 +381,17 @@ export default function HomestayCard({
 
 
           {/* BOOK BUTTON */}
+          {/* DETAILS */}
+
+          <Link
+            to={`/homestays/${encodeURIComponent(id)}`}
+            className="rounded-xl border border-terracotta-500 px-4 py-2 text-sm font-medium text-terracotta-600 transition-colors duration-150 hover:bg-terracotta-500 hover:text-white dark:text-terracotta-400 dark:hover:text-white"
+          >
+            View details
+          </Link>
+
+
+          {/* BOOK BUTTON - retained for future re-enablement */}
 
           {showBookButton && (
 

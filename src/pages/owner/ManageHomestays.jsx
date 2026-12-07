@@ -16,7 +16,8 @@ export default function ManageHomestays() {
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [editForm, setEditForm] = useState({ name: '', price: '', availability: 'Available' })
 
-  const myHomestays = homestays.filter((h) => h.ownerId === user.id)
+  // const myHomestays = homestays.filter((h) => h.ownerId === user.id)
+  const ownerHomestays = homestays.filter((h) => h.ownerId === user.id)
 
   const openEdit = (h) => {
     setEditing(h)
@@ -46,7 +47,7 @@ export default function ManageHomestays() {
         </Link>
       </div>
 
-      {myHomestays.length === 0 ? (
+      {ownerHomestays.length === 0 ? (
         <div className="mt-6">
           <EmptyState
             icon={<FaBed />}
@@ -56,7 +57,8 @@ export default function ManageHomestays() {
           />
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm">
+        // <div className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm">
+        <div className="mt-6 hidden overflow-x-auto rounded-2xl bg-white shadow-sm md:block">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-ink-900/5 text-xs text-ink-500">
@@ -68,7 +70,7 @@ export default function ManageHomestays() {
               </tr>
             </thead>
             <tbody>
-              {myHomestays.map((h) => (
+              {ownerHomestays.map((h) => (
                 <tr key={h.id} className="border-b border-ink-900/5 last:border-0">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -159,6 +161,47 @@ export default function ManageHomestays() {
           <Button variant="danger" onClick={handleDelete}>Delete</Button>
         </div>
       </Modal>
+  
+      {ownerHomestays.length > 0 && (
+        <div className="mt-6 space-y-3 md:hidden">
+          {ownerHomestays.map((h) => (
+            <div key={h.id} className="rounded-2xl bg-white p-4 shadow-sm">
+              <div className="flex items-center gap-3">
+                <img src={h.image} alt={h.name} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                <div className="min-w-0">
+                  <p className="break-words font-medium text-ink-900">{h.name}</p>
+                  <p className="break-words text-sm text-ink-500">{h.location}</p>
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div>
+                  <p className="text-xs text-ink-500">Price</p>
+                  <p className="mt-1 text-sm text-ink-700">${h.price}/night</p>
+                </div>
+                <div>
+                  <p className="text-xs text-ink-500">Rating</p>
+                  <p className="mt-1 text-sm text-ink-700">{h.rating > 0 ? `${h.rating} ★` : 'No ratings'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-ink-500">Status</p>
+                  <div className="mt-1"><Badge status={h.availability}>{h.availability}</Badge></div>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-ink-900/5 pt-3">
+                <button onClick={() => setViewing(h)} aria-label="View" className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-500 hover:text-teal-700">
+                  <FaEye size={14} /> View
+                </button>
+                <button onClick={() => openEdit(h)} aria-label="Edit" className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-500 hover:text-teal-700">
+                  <FaEdit size={14} /> Edit
+                </button>
+                <button onClick={() => setDeleteTarget(h)} aria-label="Delete" className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-500 hover:text-red-600">
+                  <FaTrash size={14} /> Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

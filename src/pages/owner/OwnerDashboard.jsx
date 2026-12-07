@@ -79,6 +79,34 @@ export default function OwnerDashboard() {
             </tbody>
           </table>
         </div>
+                <div className="mt-3 space-y-3 md:hidden">
+          {recentBookings.length === 0 ? (
+            <div className="rounded-2xl bg-white px-4 py-8 text-center text-sm text-ink-500 shadow-sm">
+              No bookings yet.
+            </div>
+          ) : (
+            recentBookings.map((b) => {
+              const h = myHomestays.find((x) => x.id === b.homestayId)
+              return (
+                <div key={b.id} className="rounded-2xl bg-white p-4 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words font-medium text-ink-900">{b.travelerName}</p>
+                      <p className="mt-1 break-words text-sm text-ink-700">{h?.name}</p>
+                    </div>
+                    <Badge status={b.status}>{b.status}</Badge>
+                  </div>
+                  <div className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                    <span className="text-ink-500">Dates</span>
+                    <span className="break-words text-right text-ink-700">{b.checkIn} → {b.checkOut}</span>
+                    <span className="text-ink-500">Total</span>
+                    <span className="text-right font-medium text-ink-900">${b.totalPrice}</span>
+                  </div>
+                </div>
+              )
+            })
+          )}
+        </div>
       </div>
     </div>
   )
@@ -86,7 +114,8 @@ export default function OwnerDashboard() {
 
 function SummaryCard({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm">
+    // <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm">
+    <div className="mt-3 hidden overflow-x-auto rounded-2xl bg-white shadow-sm md:block">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
         <Icon size={16} />
       </div>

@@ -16,6 +16,7 @@ import Register from './pages/public/Register'
 import Destinations from './pages/public/Destinations'
 import DestinationDetails from './pages/public/DestinationDetails'
 import Homestays from './pages/public/Homestays'
+import HomestayDetails from './pages/public/HomestayDetails'
 import NotFound from './pages/public/NotFound'
 import AIAssistant from './pages/public/AIAssistant'
 
@@ -60,6 +61,7 @@ export default function App() {
               <Route path="/recommendations" element={<RecommendationForm />} />
               <Route path="/destination/:id" element={<DestinationDetails />} />
               <Route path="/homestays" element={<Homestays />} />
+              <Route path="/homestays/:id" element={<HomestayDetails />} />
             </Route>
 
             {/* Traveler dashboard routes */}

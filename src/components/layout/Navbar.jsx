@@ -33,7 +33,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-ink-900/5 dark:border-white/10 bg-sand-50/90 dark:bg-navy-950/90 backdrop-blur-sm transition-colors duration-200">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <Link to="/" className="font-display text-xl font-semibold text-teal-900 dark:text-white">
-          Trip<span className="text-terracotta-500">AI</span>
+          Ghum<span className="text-terracotta-500">Antey</span>
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">

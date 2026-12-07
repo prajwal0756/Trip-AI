@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="font-display text-xl font-semibold text-white">
-              Trip<span className="text-terracotta-400">AI</span>
+              Ghum<span className="text-terracotta-400">Antey</span>
             </p>
             <p className="mt-3 text-sm text-sand-100/70">
               AI-assisted travel and homestay recommendations across Nepal, built for travelers who'd rather explore than search.

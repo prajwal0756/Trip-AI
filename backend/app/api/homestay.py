@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, Query
+# from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models.homestay import Homestay
 from app.schemas.homestay import HomestayResponse
-from app.services.homestay_service import search_homestays
+# from app.services.homestay_service import search_homestays
+from app.services.homestay_service import get_homestay, search_homestays
 
 
 router = APIRouter(
@@ -103,3 +105,25 @@ def get_homestays_by_district(
         .limit(limit)
         .all()
     )
+
+# =====================================================
+# HOMESTAY DETAILS
+# =====================================================
+
+@router.get(
+    "/{homestay_id}",
+    response_model=HomestayResponse,
+)
+def get_homestay_details(
+    homestay_id: str,
+    db: Session = Depends(get_db),
+):
+    homestay = get_homestay(db, homestay_id)
+
+    if homestay is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Homestay not found",
+        )
+
+    return homestay

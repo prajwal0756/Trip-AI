@@ -11,6 +11,11 @@ router = APIRouter(
 )
 import os
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
 AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "").rstrip("/")
 AI_SERVICE_TOKEN = os.getenv("AI_SERVICE_TOKEN", "")
 

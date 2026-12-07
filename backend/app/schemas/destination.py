@@ -52,7 +52,9 @@ class DestinationList(BaseModel):
     travel_type: str | None = None
     estimated_budget_npr: int | None = None
     average_rating: Decimal | None = None
+    review_count: int | None = None
     popularity_score: Decimal | None = None
+    description: str | None = None
 
     images: list[ImageResponse] = Field(
         default_factory=list

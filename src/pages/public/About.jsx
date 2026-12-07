@@ -10,12 +10,12 @@ export default function About() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="text-center">
-        <p className="text-sm font-medium text-terracotta-500">About TripAI</p>
+        <p className="text-sm font-medium text-terracotta-500">About GhumAntey</p>
         <h1 className="mt-2 font-display text-3xl font-medium text-ink-900 sm:text-4xl">
           Travel planning that starts with how you want to feel, not where everyone else goes.
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-base text-ink-500">
-          TripAI is a final-year engineering project exploring how natural-language preferences and review sentiment
+          GhumAntey is a final-year engineering project exploring how natural-language preferences and review sentiment
           can be combined to recommend destinations and homestays — built around Nepal's diverse regions, from lakeside
           cities to tea-garden hills.
         </p>
