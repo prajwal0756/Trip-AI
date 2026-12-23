@@ -22,7 +22,7 @@ import AIAssistant from './pages/public/AIAssistant'
 
 import TravelerDashboard from './pages/traveler/TravelerDashboard'
 import RecommendationForm from './pages/traveler/RecommendationForm'
-import TripAIAssistant from './pages/traveler/TripAIAssistant'
+import TripPlan from './pages/traveler/TripPlan'
 import Bookings from './pages/traveler/Bookings'
 import Favorites from './pages/traveler/Favorites'
 import Reviews from './pages/traveler/Reviews'
@@ -59,6 +59,14 @@ export default function App() {
                 }
               />
               <Route path="/recommendations" element={<RecommendationForm />} />
+              <Route
+                path="/trip-plan"
+                element={
+                  <ProtectedRoute role="traveler">
+                    <TripPlan />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/destination/:id" element={<DestinationDetails />} />
               <Route path="/homestays" element={<Homestays />} />
               <Route path="/homestays/:id" element={<HomestayDetails />} />
@@ -74,7 +82,6 @@ export default function App() {
             >
               <Route path="/dashboard" element={<TravelerDashboard />} />
               {/* <Route path="/recommendations" element={<RecommendationForm />} /> */}
-              <Route path="/ai-assistant" element={<TripAIAssistant />} />
               <Route path="/bookings" element={<Bookings />} />
               <Route path="/favorites" element={<Favorites />} />
               <Route path="/reviews" element={<Reviews />} />

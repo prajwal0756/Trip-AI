@@ -1405,6 +1405,21 @@ export default function DestinationDetails() {
               Plan your visit
             </h2>
 
+            <Link
+              to={`/trip-plan?destination=${id}`}
+              state={{
+                destinationId: id,
+                destination,
+              }}
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-terracotta-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-600"
+            >
+              Create trip plan →
+            </Link>
+
+            <p className="mt-2 text-xs leading-5 text-ink-500 dark:text-[#AAB5C0]">
+              Build a simple day-by-day draft for this destination.
+            </p>
+
             <div className="mt-5 space-y-4">
 
               {familyFriendly && (

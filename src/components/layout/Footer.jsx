@@ -25,7 +25,7 @@ export default function Footer() {
             <ul className="mt-3 flex flex-col gap-2 text-sm text-sand-100/70">
               <li><Link to="/destinations" className="hover:text-white">Destinations</Link></li>
               <li><Link to="/homestays" className="hover:text-white">Homestays</Link></li>
-              <li><Link to="/recommendations" className="hover:text-white">AI Recommendations</Link></li>
+              <li><Link to="/ai-assistant" className="hover:text-white">Trip AI Assistant</Link></li>
             </ul>
           </div>
 

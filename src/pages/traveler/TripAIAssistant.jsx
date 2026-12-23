@@ -13,7 +13,7 @@ export default function TripAIAssistant() {
       id: 1,
       role: 'assistant',
       content:
-        "Namaste! I'm the GhumAntey AI Planner. Tell me what kind of trip you're looking for, and I'll help you discover destinations in Nepal.",
+        "Namaste! I'm your GhumAntey Trip AI Assistant. Tell me what kind of trip you're looking for, and I'll help you discover destinations in Nepal.",
     },
   ])
 
@@ -78,7 +78,7 @@ export default function TripAIAssistant() {
           </div>
 
           <h1 className="font-display text-3xl font-semibold text-[#10263A] dark:text-[#F5F3EE] sm:text-4xl">
-            GhumAntey AI Planner
+            Trip AI Assistant
           </h1>
 
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink-500 dark:text-[#AAB5C0] sm:text-base">

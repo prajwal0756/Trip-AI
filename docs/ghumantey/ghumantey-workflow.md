@@ -259,6 +259,57 @@ real database, and the broken theme picker was removed so it cannot crash the pa
 
 ---
 
+## Day 2 Follow-up — Restore “Trip AI Assistant” and Add “Create Trip Plan” Entry Point
+
+### In simple words
+
+The real Trip AI Assistant feature was still in the code, but Day 2 had renamed it to “AI
+Trip Planner” and the Home page button pointed to the old preference form instead of the AI
+assistant page. This follow-up restores the **Trip AI Assistant** name and flow everywhere.
+Now a traveller can type a natural-language query, see destination recommendations from the AI
+model, and choose **Create trip plan** on a recommended destination or on the destination detail
+page to open a simple day-by-day trip plan draft.
+
+### What changed in this follow-up
+
+| File | Action | What it does |
+|---|---|---|
+| `src/components/layout/Navbar.jsx` | Changed | Restored the navigation label from “AI Trip Planner” to “Trip AI Assistant”. |
+| `src/components/layout/Footer.jsx` | Changed | Footer “Explore” link now says “Trip AI Assistant” and points to `/ai-assistant`. |
+| `src/pages/public/Home.jsx` | Changed | The Home AI section button now says “Try Trip AI Assistant →” and opens `/ai-assistant` instead of the old `/recommendations` form. |
+| `src/pages/public/AIAssistant.jsx` | Changed | Page heading is restored to “Trip AI Assistant”; copy now explicitly says the AI model recommends destinations; each recommendation card and the top match now show a primary “Create trip plan →” button alongside “Explore destination”. The last query and recommendation results are remembered for this browser tab so “Back to Trip AI Assistant” returns to the same recommendations instead of asking for the query again. |
+| `src/App.jsx` | Changed | Removed the duplicate `/ai-assistant` route that mounted the mock chat under the traveller layout, so the real AI recommendation page always renders; added the protected `/trip-plan` route. |
+| `src/pages/traveler/TripPlan.jsx` | Added | New day-by-day trip plan draft page: shows the selected destination, rough budget, best season, duration controls, suggested morning/afternoon/evening items, editable daily notes, save draft, print/PDF, and links back to the assistant or destination. Saves drafts in this browser for now. “Back to Trip AI Assistant” and “Find more destinations” pass the original query and ask the assistant to restore the saved recommendation results immediately, with no second AI request. |
+| `src/routes/ProtectedRoute.jsx` | Changed | Waits for the login session check to finish before redirecting, so refreshing or returning directly to `/trip-plan` does not wrongly bounce the user to the login page. |
+| `src/pages/public/DestinationDetails.jsx` | Changed | Added a “Create trip plan →” button in the “Plan your visit” sidebar. |
+| `src/pages/public/Login.jsx` | Changed | After login, preserves the original URL query string and page state so a user returning from a protected trip plan link lands on the right page. |
+| `src/pages/traveler/TripAIAssistant.jsx` | Changed | Copy restored to “Trip AI Assistant”. The mock chat file is kept on disk until Day 5 as planned, but it is no longer mounted on `/ai-assistant`. |
+
+### Important note about trip plan saving
+
+This first version of the trip plan is a working **browser-only draft** so the
+query → recommendations → create plan flow is usable immediately. It does not write to the
+database yet. On Day 6, the planned `saved_trips` / `trip_items` API and My Trips page will
+replace the browser-only draft with real account saving, multiple destinations, and shareable
+plans.
+
+### Verification results for this follow-up
+
+- Backend tests: **13 passed**.
+- Frontend production build: passed (`vite build`, 3.20s).
+- Live browser check: logged in, opened `/ai-assistant?q=Peaceful%20trip%20near%20Pokhara`,
+  received **10 destination recommendations** from the AI service, clicked “Create trip plan →”,
+  and reached `/trip-plan?destination=266&days=1` with the editable day-by-day draft.
+- Back navigation check: clicked “Back to Trip AI Assistant” from the trip plan; the browser
+  returned to `/ai-assistant?q=Peaceful%20trip%20near%20Pokhara` with the same query in the box,
+  the same **10 recommendations** visible, and **no new `POST /ai/query` request** (request count
+  stayed at 8 before and after).
+- AI service check: `POST /ai/query` returned `response_type: recommendation` with ranked
+  destination results.
+- Duplicate `/ai-assistant` route removed; the mock chat component file remains until Day 5.
+
+---
+
 ## Running List of Known Items for Later Days
 
 These were found during the baseline audit and are scheduled for their roadmap days. They are not
@@ -268,7 +319,8 @@ hidden: they are still present on Day 1.
   (verification fields, `homestay_images`, inquiries, saved trips, recommendation logs).
 - Day 4–5: replace offline-tunnel AI query with a planner that has a local fallback; extract
   preferences; evaluation set; replace mock assistant widget.
-- Day 6: saved trips and day-by-day printable plan.
+- Day 6: replace the browser-only trip plan draft with `saved_trips` / `trip_items` database
+  persistence, My Trips, multiple destinations, day split + budget, and printable/shareable plan.
 - Day 7–9: destination detail polish, homestay discovery filters/pagination, enquiry flow.
 - Day 10–15: traveler area, owner onboarding/admin approval, real owner dashboard, homestay
   reviews.

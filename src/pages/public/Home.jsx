@@ -372,8 +372,8 @@ export default function Home() {
               <p className="mt-3 text-sm text-sand-100/85 leading-relaxed">
                 Describe your ideal trip in your own words, and GhumAntey will recommend destinations that match your preferences.
               </p>
-              <Button className="mt-6 bg-terracotta-500 hover:bg-terracotta-600 text-white font-medium shadow-md" onClick={() => navigate('/recommendations')}>
-                Try AI Trip Planner →
+              <Button className="mt-6 bg-terracotta-500 hover:bg-terracotta-600 text-white font-medium shadow-md" onClick={() => navigate('/ai-assistant')}>
+                Try Trip AI Assistant →
               </Button>
             </div>
             <div className="h-64 lg:h-full">

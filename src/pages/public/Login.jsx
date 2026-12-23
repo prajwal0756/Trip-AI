@@ -32,7 +32,10 @@ export default function Login() {
 
     pushToast(`Welcome back, ${result.user.fullName.split(' ')[0]}!`)
 
-    const from = location.state?.from?.pathname
+    const fromLocation = location.state?.from
+    const from = fromLocation
+      ? `${fromLocation.pathname}${fromLocation.search || ''}`
+      : ''
 
     navigate(
       from && from.startsWith('/')
@@ -40,7 +43,7 @@ export default function Login() {
         : result.user.role === 'owner'
           ? '/owner'
           : '/dashboard',
-      { replace: true }
+      { replace: true, state: fromLocation?.state }
     )
   }
 

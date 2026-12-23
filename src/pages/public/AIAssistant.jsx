@@ -9,14 +9,60 @@ import {
   FaRoute,
   FaCheckCircle,
 } from 'react-icons/fa'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import api from '../../api/client'
+
+const ASSISTANT_STORAGE_KEY = 'tripai_trip_ai_assistant_v1'
+
+function loadSavedAssistantState() {
+  try {
+    const raw = sessionStorage.getItem(ASSISTANT_STORAGE_KEY)
+    if (!raw) return null
+
+    const saved = JSON.parse(raw)
+    if (!saved?.query || !Array.isArray(saved.results)) return null
+
+    return saved
+  } catch (err) {
+    console.warn('Unable to read saved assistant state:', err)
+    return null
+  }
+}
+
+function saveAssistantState({ query, aiResponse, results }) {
+  try {
+    sessionStorage.setItem(
+      ASSISTANT_STORAGE_KEY,
+      JSON.stringify({
+        query,
+        aiResponse,
+        results,
+      })
+    )
+  } catch (err) {
+    console.warn('Unable to save assistant state:', err)
+  }
+}
 
 export default function AIAssistant() {
   const [query, setQuery] = useState('')
   const [searchParams] = useSearchParams()
+  const location = useLocation()
+
   useEffect(() => {
+    const saved = loadSavedAssistantState()
+    const restoreRequested = location.state?.restoreAssistant === true
     const initialQuery = searchParams.get('q')
+
+    if (
+      saved &&
+      (restoreRequested || (initialQuery && saved.query === initialQuery))
+    ) {
+      setQuery(saved.query)
+      setResults(saved.results)
+      setAiResponse(saved.aiResponse || null)
+      return
+    }
 
     if (initialQuery) {
       setQuery(initialQuery)
@@ -61,6 +107,11 @@ export default function AIAssistant() {
         : []
 
       setResults(recommendations)
+      saveAssistantState({
+        query: trimmedQuery,
+        aiResponse: data,
+        results: recommendations,
+      })
     } catch (err) {
       console.error('AI recommendation error:', err)
 
@@ -123,16 +174,16 @@ export default function AIAssistant() {
             </div>
 
             <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-500">
-              AI-powered travel discovery
+              GhumAntey · AI-powered travel discovery
             </p>
 
             <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-teal-900 sm:text-5xl">
-              GhumAntey AI Planner
+              Trip AI Assistant
             </h1>
 
             <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-ink-500">
-              Describe your ideal trip in your own words, and GhumAntey will find
-              destinations across Nepal that match your preferences.
+              Describe your ideal trip in your own words, and our AI model will
+              recommend destinations across Nepal that match your preferences.
             </p>
 
           </section>
@@ -261,6 +312,7 @@ export default function AIAssistant() {
                 <TopRecommendation
                   destination={results[0]}
                   nlp={aiResponse?.nlp}
+                  query={aiResponse?.query || query}
                 />
               )}
 
@@ -279,6 +331,7 @@ export default function AIAssistant() {
                       }
                       destination={destination}
                       nlp={aiResponse?.nlp}
+                      query={aiResponse?.query || query}
                     />
                   ))}
 
@@ -546,7 +599,7 @@ function PreferencePill({ children }) {
    TOP RECOMMENDATION
 ===================================================== */
 
-function TopRecommendation({ destination, nlp }) {
+function TopRecommendation({ destination, nlp, query }) {
 
   const name =
     destination.destination_name ||
@@ -760,12 +813,27 @@ function TopRecommendation({ destination, nlp }) {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
 
             {id && (
-              <Link
-                to={`/destination/${id}`}
-                className="inline-flex flex-1 items-center justify-center rounded-xl bg-terracotta-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-terracotta-600"
-              >
-                Explore destination →
-              </Link>
+              <>
+                <Link
+                  to={getTripPlanLink(destination, id, nlp)}
+                  state={{
+                    destinationId: id,
+                    destination,
+                    nlp,
+                    query,
+                  }}
+                  className="inline-flex flex-1 items-center justify-center rounded-xl bg-terracotta-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-terracotta-600"
+                >
+                  Create trip plan →
+                </Link>
+
+                <Link
+                  to={`/destination/${id}`}
+                  className="inline-flex flex-1 items-center justify-center rounded-xl border border-teal-900/20 px-5 py-3 text-sm font-semibold text-teal-900 transition hover:bg-teal-900/5"
+                >
+                  Explore destination
+                </Link>
+              </>
             )}
 
           </div>
@@ -783,7 +851,7 @@ function TopRecommendation({ destination, nlp }) {
    NORMAL AI CARD
 ===================================================== */
 
-function AIDestinationCard({ destination, nlp }) {
+function AIDestinationCard({ destination, nlp, query }) {
 
   const name =
     destination.destination_name ||
@@ -987,18 +1055,55 @@ function AIDestinationCard({ destination, nlp }) {
 
 
         {id && (
-          <Link
-            to={`/destination/${id}`}
-            className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-terracotta-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-600"
-          >
-            Explore destination →
-          </Link>
+          <div className="mt-5 flex flex-col gap-2">
+            <Link
+              to={getTripPlanLink(destination, id, nlp)}
+              state={{
+                destinationId: id,
+                destination,
+                nlp,
+                query,
+              }}
+              className="inline-flex w-full items-center justify-center rounded-xl bg-terracotta-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-600"
+            >
+              Create trip plan →
+            </Link>
+
+            <Link
+              to={`/destination/${id}`}
+              className="inline-flex w-full items-center justify-center rounded-xl border border-teal-900/20 px-4 py-2.5 text-sm font-semibold text-teal-900 transition hover:bg-teal-900/5"
+            >
+              Explore destination
+            </Link>
+          </div>
         )}
 
       </div>
 
     </article>
   )
+}
+
+
+/* =====================================================
+   TRIP PLAN LINK
+===================================================== */
+
+function getTripPlanLink(destination, id, nlp) {
+  const params = new URLSearchParams()
+
+  if (id) params.set('destination', String(id))
+
+  const duration = nlp?.duration_days || destination?.average_duration_days
+
+  if (duration) params.set('days', String(duration))
+
+  const search = params.toString()
+
+  return {
+    pathname: '/trip-plan',
+    search: search ? `?${search}` : '',
+  }
 }
 
 

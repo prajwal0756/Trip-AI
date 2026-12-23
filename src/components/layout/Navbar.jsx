@@ -7,7 +7,7 @@ import Button from '../shared/Button'
 const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/destinations', label: 'Destinations' },
-  { to: '/ai-assistant', label: 'AI Trip Planner' },
+  { to: '/ai-assistant', label: 'Trip AI Assistant' },
   { to: '/recommendations', label: 'Explore by Preferences' },
   { to: '/homestays', label: 'Homestays' },
   { to: '/about', label: 'About' },
