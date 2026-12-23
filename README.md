@@ -10,6 +10,8 @@ An intelligent travel recommendation platform that helps users discover destinat
 **Database:** PostgreSQL (Neon)  
 **AI/ML:** NLP, Semantic Embeddings, Intent Detection, Content-Based Recommendation
 
+> **New here?** See [Quick Start: Running Locally](#8-running-ghumantey-locally), the [Day 1 baseline audit](docs/ghumantey/audit/MVP_BASELINE_AUDIT.md), and the [Ghumantey workflow log](docs/ghumantey/ghumantey-workflow.md).
+
 ---
 
 # 1. Project Overview
@@ -437,13 +439,19 @@ The application uses environment variables to configure communication between it
 
 | Variable | Location | Purpose |
 |---|---|---|
-| `VITE_API_BASE_URL` | Vercel | Production backend URL |
-| `DATABASE_URL` | Render | Neon PostgreSQL connection |
-| `SECRET_KEY` | Render | Authentication security |
-| `AI_SERVICE_URL` | Render | Public AI service tunnel URL |
-| `AI_SERVICE_TOKEN` | Render and local AI service | Authenticated AI service communication |
+| `VITE_API_BASE_URL` | Vercel / frontend `.env` | Backend URL used by the frontend |
+| `DATABASE_URL` | `backend/.env` / host | PostgreSQL or Neon connection string |
+| `SECRET_KEY` | `backend/.env` / host | JWT signing secret |
+| `ALGORITHM` | `backend/.env` / host | JWT algorithm (default `HS256`) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `backend/.env` / host | Login token lifetime in minutes |
+| `ENVIRONMENT` | `backend/.env` / host | `development`, `staging`, or `production` |
+| `LOG_LEVEL` | `backend/.env` / host | Logging level (default `INFO`) |
+| `SQL_ECHO` | `backend/.env` / host | Set `true` only when debugging SQL queries |
+| `CORS_ORIGINS` | `backend/.env` / host | Comma-separated list of allowed frontend origins |
+| `AI_SERVICE_URL` | Host / local AI service | Optional public AI service tunnel URL |
+| `AI_SERVICE_TOKEN` | Host / local AI service | Optional AI service authentication token |
 
-Never upload `.env` files, passwords, database connection strings, or service tokens to GitHub.
+Start from `backend/.env.example`, copy it to `backend/.env`, and fill in the real values. Never upload `.env` files, passwords, database connection strings, or service tokens to GitHub.
 
 The production frontend environment variable is:
 
@@ -455,28 +463,34 @@ VITE_API_BASE_URL=https://ghumantey-backend.onrender.com
 
 # 8. Running Ghumantey Locally
 
-The following instructions describe how to start the project during local development.
+The following instructions start the project during local development. Product and Day 1 workflow notes live in `docs/ghumantey/ghumantey-workflow.md`.
 
 ## 8.1 Prerequisites
 
 Install or configure:
 
-- Python 3.11
-- Node.js and npm
-- Conda
+- Python 3.11+ (this repo is currently developed and tested with Python 3.13)
+- Node.js 18+ and npm
 - PostgreSQL or access to the Neon database
-- Cloudflared, if using the tunnel
 - Git
+- Cloudflared only if you want to use the external AI tunnel
 
 ## 8.2 Start the Backend
 
 Open Terminal 1.
 
 ```bash
-cd ~/Desktop/MinorProject_TripAi/backend
-conda activate ds
-source ../.venv/bin/activate
-uvicorn app.main:app --reload
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+cp .env.example .env
+```
+
+Edit `backend/.env` and provide `DATABASE_URL` and `SECRET_KEY`.
+
+```bash
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
 The local backend runs at:
@@ -485,10 +499,30 @@ The local backend runs at:
 http://localhost:8000
 ```
 
+Health check:
+
+```text
+http://localhost:8000/health
+```
+
 API documentation:
 
 ```text
 http://localhost:8000/docs
+```
+
+Run backend tests (uses an isolated local SQLite database, never production):
+
+```bash
+cd backend
+python -m pytest
+```
+
+Apply database migrations:
+
+```bash
+cd backend
+python -m alembic upgrade head
 ```
 
 ## 8.3 Start the Frontend
@@ -496,9 +530,8 @@ http://localhost:8000/docs
 Open Terminal 2.
 
 ```bash
-cd ~/Desktop/MinorProject_TripAi
 npm install
-npm run dev
+npm run dev -- --port 5173
 ```
 
 The frontend runs at:
@@ -507,7 +540,7 @@ The frontend runs at:
 http://localhost:5173
 ```
 
-The local frontend should use the local backend URL unless `VITE_API_BASE_URL` is configured for another environment.
+The local frontend uses `http://127.0.0.1:8000` by default unless `VITE_API_BASE_URL` is configured for another environment.
 
 ---
 

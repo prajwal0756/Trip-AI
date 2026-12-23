@@ -12,3 +12,6 @@ from app.models.destination_mapping import (
 )
 from app.models.homestay import Homestay
 from app.models.review import Review
+from app.models.favorite import Favorite
+from app.models.destination_embedding import DestinationEmbedding
+from app.models.sentiment_analysis import SentimentAnalysis

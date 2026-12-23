@@ -1,0 +1,16 @@
+Risk_ID,Risk,Category,Impact,Likelihood,Mitigation,Owner
+R-01,Scope creep delays 20-day MVP,Delivery,High,High,"Freeze P0 list; use cut list (agency packages, payments, dark mode, analytics) if behind.",Founder
+R-02,Solo/small team capacity,Delivery,High,High,Time-box days 1-18; incomplete P1 moves to post-MVP; reduce pilot region scope.,Founder
+R-03,AI service tunnel unavailable / brittle dependency,Technical,High,Medium,Run local deterministic fallback in backend; timeout + circuit breaker; monitor intent failure.,AI/Data + Backend
+R-04,Existing code mock flows cause user confusion,Technical,High,High,Replace AppContext mocks by Day 14; remove dead components; seed demo accounts.,Full Stack
+R-05,"Poor destination/homestay data (fake ratings, missing images)",Data,High,High,QA report Day 3; pilot photos Day 17; label dataset ratings honestly; clean seed.,AI/Data + Ops
+R-06,Cross-business data leak,Security,High,Medium,"Owner-scoped queries, role checks, automated isolation tests, audit logs.",Backend
+R-07,Payment provider delays (eSewa/Khalti),Commercial,Medium,Medium,Payments are post-MVP; start merchant research Month 3 early; keep manual pilot agreements.,Founder
+R-08,Low willingness to pay from businesses,Commercial,High,Medium,Weekly interviews from Month 2; validate pricing before building billing; start with measurable enquiries.,BD
+R-09,Plan violations / privacy issues,Legal,High,Medium,"Privacy policy, terms, consent, PII minimization, Nepal-qualified legal review before public launch.",Founder
+R-10,Performance poor on mobile / big images,Technical,Medium,High,"Compress images <500KB, lazy load, CDN, Lighthouse budget each release.",Frontend
+R-11,Owner/agency churn after pilot,Commercial,High,Medium,"Owner onboarding help, response SLA, real analytics, feedback loops.",Growth
+R-12,Recommendation trust damaged by paid placement,Product,High,Medium,Label sponsored listings clearly; never override organic ranking silently.,Product
+R-13,No tested database backup / data loss,Operational,High,Low,Automated backups + restore drill Day 16/19; migration rollback tested.,DevOps
+R-14,Pilot businesses unavailable for onboarding in 20 days,Partnership,Medium,High,Start outreach Day 1; prepare sample data and assisted onboarding form.,BD
+R-15,Hidden secrets or insecure defaults in repo,Security,High,Medium,"Secret scan, env-only config, rotate keys, CORS allowlist, dependency audit.",Backend

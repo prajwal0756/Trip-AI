@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, TIMESTAMP
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 
 from app.database.base import Base
 
@@ -24,6 +25,11 @@ class DestinationImage(Base):
 
     image_type = Column(
         String(50)
+    )
+
+    uploaded_at = Column(
+        TIMESTAMP,
+        server_default=func.now(),
     )
 
     destination = relationship(

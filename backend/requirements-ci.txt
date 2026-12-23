@@ -1,0 +1,29 @@
+# Lightweight dependencies used by CI to import the API and run tests.
+# The heavy AI packages in requirements.txt are only needed when running the
+# full local AI pipeline.
+
+fastapi==0.139.2
+uvicorn==0.51.0
+SQLAlchemy==2.0.51
+psycopg2-binary
+python-dotenv==1.2.2
+pydantic==2.13.4
+pydantic-settings==2.15.0
+python-jose==3.5.0
+passlib==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.32
+email-validator==2.3.0
+requests==2.34.2
+
+# Imported by the existing similarity recommendation module when the API starts
+# in CI, even though the Day 1 tests do not call the recommendation endpoint.
+pandas==2.3.1
+numpy==2.3.2
+joblib==1.5.3
+
+# Migrations and tests
+alembic==1.20.1
+pytest==9.1.1
+pytest-cov==7.1.0
+httpx==0.28.1

@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Text, TIMESTAMP
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 
 from app.database.base import Base
 
@@ -15,6 +16,11 @@ class Activity(Base):
     description = Column(Text)
 
     difficulty_level = Column(String(50))
+
+    created_at = Column(
+        TIMESTAMP,
+        server_default=func.now(),
+    )
 
     destinations = relationship(
         "DestinationActivity",

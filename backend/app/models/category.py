@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Text, TIMESTAMP
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 
 from app.database.base import Base
 
@@ -13,6 +14,11 @@ class Category(Base):
     category = Column(String(100), nullable=False)
 
     description = Column(Text)
+
+    created_at = Column(
+        TIMESTAMP,
+        server_default=func.now(),
+    )
 
     destinations = relationship(
         "DestinationCategory",

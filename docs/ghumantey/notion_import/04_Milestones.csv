@@ -1,0 +1,15 @@
+Milestone_ID,Milestone,When,Phase,Definition_of_Done,Gate_Metric
+M0,Baseline stabilised,Day 2,MVP,Fresh dev setup works; migrations/pytest/CI; audit signed.,Setup time <30 min; CI green
+M1,AI Travel Planner usable by guest,Day 5,MVP,Guest NL query returns ranked destinations with reasons; fallback works.,10 test queries pass; p95 <5s; no 500s
+M2,Trip plan saved and exportable,Day 6,MVP,"User creates trip, adds destinations, sees day-by-day plan and budget.",Trip CRUD persists; print/PDF works
+M3,Homestay discovery + enquiry live,Day 9,MVP,Pilot homestays have photos; filters work; traveller sends enquiry; owner sees/responds.,Enquiry visible in owner inbox; <1 min
+M4,Business onboarding + admin verification,Day 12,MVP,Owner registers -> submits business -> admin approves/rejects -> listing publishable.,Pending queue works; audit log row
+M5,Owner dashboard real + isolated,Day 14,MVP,Owner manages own listings/enquiries from DB; cross-owner access blocked.,Cross-tenant tests pass
+M6,Staging deployed,Day 19,MVP,Frontend/backend/DB/storage/monitoring on HTTPS staging.,E2E smoke pass; alerts fire
+M7,MVP soft launch,Day 20,MVP,20-50 pilot testers and 5-10 homestays onboarded; backup restored test.,0 P0 bugs; 10+ pilot users active
+M8,Beta stable,Month 1,Post-MVP,Pilot feedback fixed; analytics + notifications + image CDN + security completed.,Crash-free; CSAT baseline
+M9,Agency module live,Month 2,Post-MVP,Agencies publish packages and manage leads; multi-tenant teams ready.,1-3 agencies onboarded
+M10,First paid subscriptions,Month 3,Post-MVP,Verified payments and entitlements; first paying pilot cohort.,First payment reconciled; MRR >0
+M11,Advanced planning + localization,Month 4,Post-MVP,"Itinerary v2, maps, Nepali localization, SEO/content hub.",Itinerary usage + organic growth
+M12,Recommendation v2 + retention,Month 5,Post-MVP,"Hybrid AI planner, multi-turn, eval suite, PWA, growth experiments.",NDCG@5 better than baseline
+M13,Full product v1 readiness,Month 6,Post-MVP,"Scale hardening, legal/ops pack, 6-month report and next roadmap.",All 6-month KPIs reviewed
