@@ -40,14 +40,14 @@ export default function Footer() {
           <div>
             <p className="text-sm font-medium text-white">For homestay owners</p>
             <ul className="mt-3 flex flex-col gap-2 text-sm text-sand-100/70">
-              <li><Link to="/register" className="hover:text-white">List your homestay</Link></li>
+              <li><Link to="/register" state={{ role: 'owner' }} className="hover:text-white">List your homestay</Link></li>
               <li><Link to="/owner" className="hover:text-white">Owner dashboard</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-sand-100/50">
-          © {new Date().getFullYear()}  TripAI. All rights reserved.
+          © {new Date().getFullYear()} GhumAntey. All rights reserved.
         </div>
       </div>
     </footer>

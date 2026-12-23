@@ -13,7 +13,7 @@ export default function TripAIAssistant() {
       id: 1,
       role: 'assistant',
       content:
-        "Namaste! I'm TripAI Assistant. Tell me what kind of trip you're looking for, and I'll help you discover destinations in Nepal.",
+        "Namaste! I'm the GhumAntey AI Planner. Tell me what kind of trip you're looking for, and I'll help you discover destinations in Nepal.",
     },
   ])
 
@@ -54,7 +54,7 @@ export default function TripAIAssistant() {
           id: Date.now() + 1,
           role: 'assistant',
           content:
-            "I understand your request. I'm preparing the AI-powered destination search. In the next step, this response will come from TripAI's NLP, embeddings, and recommendation system.",
+            "I understand your request. I'm preparing the AI-powered destination search. In the next step, this response will come from GhumAntey's NLP, embeddings, and recommendation system.",
         },
       ])
 
@@ -78,11 +78,11 @@ export default function TripAIAssistant() {
           </div>
 
           <h1 className="font-display text-3xl font-semibold text-[#10263A] dark:text-[#F5F3EE] sm:text-4xl">
-            TripAI Assistant
+            GhumAntey AI Planner
           </h1>
 
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink-500 dark:text-[#AAB5C0] sm:text-base">
-            Describe your ideal trip in your own words and let TripAI help
+            Describe your ideal trip in your own words and let GhumAntey help
             you discover destinations across Nepal.
           </p>
         </div>
@@ -98,7 +98,7 @@ export default function TripAIAssistant() {
 
             <div>
               <p className="text-sm font-semibold text-[#10263A] dark:text-[#F5F3EE]">
-                TripAI
+                GhumAntey
               </p>
 
               <p className="text-xs text-ink-500 dark:text-[#AAB5C0]">
@@ -208,7 +208,7 @@ export default function TripAIAssistant() {
                   }
                 }}
                 rows={1}
-                placeholder="Ask TripAI about your ideal trip..."
+                placeholder="Ask GhumAntey about your ideal trip..."
                 className="max-h-32 min-h-[42px] flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm text-[#10263A] outline-none placeholder:text-ink-500/60 dark:text-[#F5F3EE] dark:placeholder:text-[#AAB5C0]/60"
               />
 
@@ -223,7 +223,7 @@ export default function TripAIAssistant() {
             </div>
 
             <p className="mt-2 text-center text-[11px] text-ink-500/70 dark:text-[#AAB5C0]/60">
-              TripAI will use your request to find relevant travel options.
+              GhumAntey will use your request to find relevant travel options.
             </p>
           </form>
         </div>

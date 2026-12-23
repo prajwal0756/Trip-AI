@@ -6,17 +6,17 @@ from app.core.dependencies import get_current_user
 from fastapi.security import OAuth2PasswordRequestForm
 from app.models.user import User
 
-from app.schemas.user import UserRegister
+from app.schemas.user import UserRegister, UserResponse, UserUpdate
 from app.schemas.auth import (
     LoginRequest,
     TokenResponse,
-    UserResponse,
 )
 
 from app.services.auth_service import (
     create_user,
     get_user_by_email,
     login_user,
+    update_user_profile,
 )
 
 
@@ -124,3 +124,25 @@ def me(
 ):
 
     return current_user
+
+
+# =====================================================
+# UPDATE PROFILE
+# =====================================================
+
+@router.patch(
+    "/me",
+    response_model=UserResponse,
+)
+def update_me(
+    payload: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    updates = payload.model_dump(exclude_unset=True)
+
+    return update_user_profile(
+        db,
+        current_user,
+        updates,
+    )

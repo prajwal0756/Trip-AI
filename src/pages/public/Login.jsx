@@ -44,17 +44,12 @@ export default function Login() {
     )
   }
 
-  const fillDemo = (role) => {
-    if (role === 'traveler') setForm({ email: 'aarav@example.com', password: 'password123' })
-    else setForm({ email: 'sita@example.com', password: 'password123' })
-  }
-
   return (
     <div className="flex min-h-[calc(100vh-73px)] items-center justify-center bg-[#F7F4EE] dark:bg-[#0B1117] px-4 py-12 transition-colors duration-200">
       <div className="w-full max-w-md rounded-2xl bg-[#FFFCF7] dark:bg-[#121C27] border border-navy-900/10 dark:border-white/10 p-8 shadow-sm transition-colors duration-200">
         <div className="text-center">
           <Link to="/" className="font-display text-xl font-semibold text-[#10263A] dark:text-white">
-            Trip<span className="text-terracotta-500">AI</span>
+            Ghum<span className="text-terracotta-500">Antey</span>
           </Link>
           <h1 className="mt-4 font-display text-2xl font-semibold text-[#10263A] dark:text-[#F5F3EE]">Welcome back</h1>
           <p className="mt-1 text-sm text-ink-500 dark:text-[#AAB5C0]">Log in to view your recommendations and bookings.</p>
@@ -98,20 +93,6 @@ export default function Login() {
             Login
           </Button>
         </form>
-
-        <div className="mt-5 flex items-center gap-2 text-xs text-ink-500 dark:text-[#AAB5C0]">
-          <div className="h-px flex-1 bg-navy-900/10 dark:bg-white/10" />
-          Try a demo account
-          <div className="h-px flex-1 bg-navy-900/10 dark:bg-white/10" />
-        </div>
-        <div className="mt-3 flex gap-2">
-          <button onClick={() => fillDemo('traveler')} className="flex-1 rounded-xl border border-navy-900/10 dark:border-white/15 py-2 text-xs font-medium text-[#10263A] dark:text-[#F5F3EE] hover:bg-sand-100 dark:hover:bg-white/10 transition-colors">
-            Traveler demo
-          </button>
-          <button onClick={() => fillDemo('owner')} className="flex-1 rounded-xl border border-navy-900/10 dark:border-white/15 py-2 text-xs font-medium text-[#10263A] dark:text-[#F5F3EE] hover:bg-sand-100 dark:hover:bg-white/10 transition-colors">
-            Owner demo
-          </button>
-        </div>
 
         <p className="mt-6 text-center text-sm text-ink-500 dark:text-[#AAB5C0]">
           Don't have an account?{' '}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FaUser, FaEnvelope, FaLock, FaMapMarkerAlt, FaHome } from 'react-icons/fa'
 import Button from '../../components/shared/Button'
 import { useAuth } from '../../context/AuthContext'
@@ -9,7 +9,8 @@ export default function Register() {
   const { register } = useAuth()
   const { pushToast } = useApp()
   const navigate = useNavigate()
-  const [role, setRole] = useState('traveler')
+  const location = useLocation()
+  const [role, setRole] = useState(location.state?.role === 'owner' ? 'owner' : 'traveler')
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirmPassword: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -36,6 +37,7 @@ export default function Register() {
       fullName: form.fullName,
       email: form.email,
       password: form.password,
+      role,
     })
 
     setLoading(false)
@@ -55,7 +57,7 @@ export default function Register() {
       <div className="w-full max-w-md rounded-2xl bg-[#FFFCF7] dark:bg-[#121C27] border border-navy-900/10 dark:border-white/10 p-8 shadow-sm transition-colors duration-200">
         <div className="text-center">
           <Link to="/" className="font-display text-xl font-semibold text-[#10263A] dark:text-white">
-            Trip<span className="text-terracotta-500">AI</span>
+            Ghum<span className="text-terracotta-500">Antey</span>
           </Link>
           <h1 className="mt-4 font-display text-2xl font-semibold text-[#10263A] dark:text-[#F5F3EE]">Create your account</h1>
           <p className="mt-1 text-sm text-ink-500 dark:text-[#AAB5C0]">Join as a traveler or list your homestay.</p>
@@ -63,6 +65,8 @@ export default function Register() {
 
         <div className="mt-6 grid grid-cols-2 gap-2">
           <button
+            type="button"
+            aria-pressed={role === 'traveler'}
             onClick={() => setRole('traveler')}
             className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-sm font-medium transition-colors ${
               role === 'traveler'
@@ -73,6 +77,8 @@ export default function Register() {
             <FaMapMarkerAlt size={16} /> Traveler
           </button>
           <button
+            type="button"
+            aria-pressed={role === 'owner'}
             onClick={() => setRole('owner')}
             className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-sm font-medium transition-colors ${
               role === 'owner'

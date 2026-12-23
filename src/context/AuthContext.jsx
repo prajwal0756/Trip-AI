@@ -7,14 +7,29 @@ const TOKEN_KEY = 'tripai_access_token'
 function normalizeUser(user) {
   if (!user) return null
 
+  const joinedDate = user.created_at ?? user.joinedDate ?? null
+
   return {
     ...user,
     id: String(user.user_id ?? user.id),
     fullName: user.full_name ?? user.fullName,
+    phoneNumber: user.phone_number ?? user.phoneNumber ?? '',
     role: user.role === 'user' ? 'traveler' : user.role,
     avatar: user.profile_image ?? user.avatar ?? null,
-    joinedDate: user.created_at ?? user.joinedDate ?? null,
+    joinedDate: joinedDate ? String(joinedDate).slice(0, 10) : null,
   }
+}
+
+function getErrorMessage(error, fallback) {
+  const detail = error.response?.data?.detail
+
+  if (typeof detail === 'string') return detail
+
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail[0]?.msg || fallback
+  }
+
+  return fallback
 }
 
 export function AuthProvider({ children }) {
@@ -75,43 +90,66 @@ export function AuthProvider({ children }) {
     } catch (error) {
       return {
         success: false,
-        message:
-          error.response?.data?.detail ||
-          'Unable to login. Please try again.',
+        message: getErrorMessage(
+          error,
+          'Unable to login. Please try again.'
+        ),
       }
     }
   }, [])
 
-  const register = useCallback(async ({ fullName, email, password, phoneNumber }) => {
-    try {
-      const response = await api.post('/auth/register', {
-        full_name: fullName,
-        email,
-        password,
-        phone_number: phoneNumber || null,
-      })
+  const register = useCallback(
+    async ({ fullName, email, password, phoneNumber, role = 'traveler' }) => {
+      try {
+        const response = await api.post('/auth/register', {
+          full_name: fullName,
+          email,
+          password,
+          phone_number: phoneNumber || null,
+          role,
+        })
 
-      return {
-        success: true,
-        user: normalizeUser(response.data),
+        return {
+          success: true,
+          user: normalizeUser(response.data),
+        }
+      } catch (error) {
+        return {
+          success: false,
+          message: getErrorMessage(
+            error,
+            'Unable to register. Please try again.'
+          ),
+        }
       }
-    } catch (error) {
-      return {
-        success: false,
-        message:
-          error.response?.data?.detail ||
-          'Unable to register. Please try again.',
-      }
-    }
-  }, [])
+    },
+    []
+  )
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
     setUser(null)
   }, [])
 
-  const updateProfile = useCallback((updates) => {
-    setUser((prev) => (prev ? { ...prev, ...updates } : prev))
+  const updateProfile = useCallback(async (updates) => {
+    try {
+      const response = await api.patch('/auth/me', updates)
+      const updatedUser = normalizeUser(response.data)
+      setUser(updatedUser)
+
+      return {
+        success: true,
+        user: updatedUser,
+      }
+    } catch (error) {
+      return {
+        success: false,
+        message: getErrorMessage(
+          error,
+          'Unable to update profile. Please try again.'
+        ),
+      }
+    }
   }, [])
 
   return (

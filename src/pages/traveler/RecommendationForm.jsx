@@ -277,7 +277,7 @@ export default function RecommendationForm() {
           </h1>
 
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#66716F] sm:text-base">
-            Tell us how you want to travel and TripAI will
+            Tell us how you want to travel and GhumAntey will
             find destinations that match your preferences.
           </p>
 
@@ -316,7 +316,7 @@ export default function RecommendationForm() {
               </h2>
 
               <p className="mx-auto mt-2 max-w-2xl text-sm leading-5 text-[#737D7A]">
-                Search for a destination you know. TripAI
+                Search for a destination you know. GhumAntey
                 will use it as a reference when finding
                 similar destinations.
               </p>
@@ -845,7 +845,7 @@ export default function RecommendationForm() {
                 <div className="mx-auto mb-8 max-w-3xl text-center">
 
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-terracotta-500">
-                    TripAI recommendations
+                    GhumAntey recommendations
                   </p>
 
                   <h2 className="mt-2 font-display text-2xl font-semibold text-[#1C2927] sm:text-3xl">

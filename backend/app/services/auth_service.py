@@ -20,14 +20,29 @@ def get_user_by_email(db: Session, email: str):
 def create_user(db: Session, user: UserRegister):
     hashed_password = hash_password(user.password)
 
+    # The database stores normal travellers as "user" and owners as "owner".
+    role = "owner" if user.role == "owner" else "user"
+
     db_user = User(
         full_name=user.full_name,
         email=user.email,
         password_hash=hashed_password,
         phone_number=user.phone_number,
+        role=role,
     )
 
     db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+
+    return db_user
+
+
+def update_user_profile(db: Session, db_user: User, updates: dict):
+    for field in ("full_name", "phone_number", "profile_image"):
+        if field in updates:
+            setattr(db_user, field, updates[field])
+
     db.commit()
     db.refresh(db_user)
 

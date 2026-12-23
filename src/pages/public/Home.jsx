@@ -238,7 +238,7 @@ export default function Home() {
               Discover Nepal.  <span className="text-terracotta-400">Your way.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-3xl text-base font-normal leading-relaxed text-sand-100/90 sm:text-lg">
-                 Tell us what you love, and let Ghumantey discover destinations and stays that match your travel style.           
+                 Tell us what you love, and let GhumAntey discover destinations and stays that match your travel style.           
             </p>
 
                     {/* Search bar overlapping hero/content boundary */}
@@ -364,16 +364,16 @@ export default function Home() {
           <div className="grid grid-cols-1 items-center lg:grid-cols-2">
             <div className="p-8 sm:p-12">
               <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md border border-white/15">
-                <FaMagic size={12} className="text-terracotta-400" /> ✨ Powered by TripAI
+                <FaMagic size={12} className="text-terracotta-400" /> ✨ Powered by GhumAntey
               </p>
               <h2 className="mt-4 font-display text-2xl font-semibold text-white sm:text-3xl">
                 Tell us where you want to go. We'll help you find it.
               </h2>
               <p className="mt-3 text-sm text-sand-100/85 leading-relaxed">
-                Describe your ideal trip in your own words, and TripAI will recommend destinations that match your preferences.
+                Describe your ideal trip in your own words, and GhumAntey will recommend destinations that match your preferences.
               </p>
               <Button className="mt-6 bg-terracotta-500 hover:bg-terracotta-600 text-white font-medium shadow-md" onClick={() => navigate('/recommendations')}>
-                Try TripAI Assistant →
+                Try AI Trip Planner →
               </Button>
             </div>
             <div className="h-64 lg:h-full">
@@ -387,7 +387,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why Choose TripAI */}
+      {/* Why Choose GhumAntey */}
       <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-terracotta-500">Why GhumAntey</p>

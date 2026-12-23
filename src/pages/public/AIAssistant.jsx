@@ -127,11 +127,11 @@ export default function AIAssistant() {
             </p>
 
             <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-teal-900 sm:text-5xl">
-              TripAI Assistant
+              GhumAntey AI Planner
             </h1>
 
             <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-ink-500">
-              Describe your ideal trip in your own words, and TripAI will find
+              Describe your ideal trip in your own words, and GhumAntey will find
               destinations across Nepal that match your preferences.
             </p>
 
@@ -464,7 +464,7 @@ function AIUnderstanding({ nlp, resultCount }) {
           <div className="min-w-0 flex-1">
 
             <h3 className="text-sm font-semibold text-teal-900">
-              TripAI understood your request
+              GhumAntey understood your request
             </h3>
 
             <p className="mt-1 text-xs leading-5 text-ink-500">
@@ -592,7 +592,7 @@ function TopRecommendation({ destination, nlp }) {
 
   const description =
     destination.description ||
-    'A destination selected by TripAI based on your travel request.'
+    'A destination selected by GhumAntey based on your travel request.'
 
   const activities = parseList(
     destination.activities
@@ -829,7 +829,7 @@ function AIDestinationCard({ destination, nlp }) {
 
   const description =
     destination.description ||
-    'A destination selected by TripAI based on your travel request.'
+    'A destination selected by GhumAntey based on your travel request.'
 
   const activities = parseList(
     destination.activities

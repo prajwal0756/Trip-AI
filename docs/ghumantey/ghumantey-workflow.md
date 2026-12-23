@@ -14,9 +14,12 @@ it was checked — before committing the day's work.
 - **Branch:** `mvp/20-day-build`
 - **Baseline commit:** `a8f43bc` — `chore: snapshot pre-MVP baseline`
 - **Baseline tag:** `pre-mvp-baseline`
-- **Completed:** Day 0 (baseline snapshot) and Day 1 (D1-01 to D1-05)
-- **Next:** Day 2 — visible fixes for navigation contrast, branding, roles, demo accounts,
-  profile saving, and the theme control
+- **Completed:** Day 0 (baseline snapshot), Day 1 (D1-01 to D1-05), and Day 2 (D2-01 to D2-06)
+- **Next:** Day 3 — destination data QA, media upload service, pilot homestay photos, and MVP
+  schema migration
+- **Git note:** Day 1 commit `7142f79` is saved locally on `mvp/20-day-build`. GitHub rejected
+  the branch push because the saved token lacks the `workflow` scope needed to upload the CI
+  file. The user will push later; development continues locally.
 
 ---
 
@@ -192,13 +195,75 @@ DATABASE_URL=sqlite:////tmp/ghumantey_check.db python -m alembic downgrade base
 
 ---
 
+## Day 2 — Fix Visible Auth, Branding, Navigation, Profile and Theme Problems
+
+### In simple words
+
+Day 2 fixed the problems a normal visitor or account holder sees first. Navigation links are now
+readable on every page, the brand name is consistently **GhumAntey**, new users can actually
+register as a homestay owner, fake demo login buttons are gone, profile details are saved to the
+real database, and the broken theme picker was removed so it cannot crash the page.
+
+### Task checklist
+
+| Task | What it covers | Status | How it was checked |
+|---|---|---|---|
+| D2-01 | Fix navbar contrast and mobile menu on every route | Done | Non-home desktop/mobile links now use dark ink text with dark terracotta active/hover states on the cream navbar; home page keeps white text over the dark hero. |
+| D2-02 | Unify GhumAntey brand across the app | Done | Page title/meta, footer, login, register, home, about, planner and preferences copy updated; no user-facing “TripAI” text remains. |
+| D2-03 | Accept traveller/owner role on registration | Done | Backend accepts `traveler`/`traveller`/`user`/`owner`, stores owner as `owner` and travellers as `user`, rejects invalid roles with 422; Register UI now sends the chosen role; tests cover both roles. |
+| D2-04 | Remove fake demo credentials or seed real ones | Done | Removed the non-working demo login buttons and the unused mock users file containing the fake demo emails. |
+| D2-05 | Add profile GET/PATCH API and persist profile edits | Done | Added `PATCH /auth/me`; profile page and owner settings share one form that saves full name, phone, and avatar URL through the API; `/auth/me` returns saved values after refresh/relogin; avatar is null-safe with initials fallback. |
+| D2-06 | Fix or hide theme controls; one theme source of truth | Done | Removed the broken theme selector from both profile pages, removed the unused second theme system, removed the empty ThemeProvider wrapper, and deleted unused theme components/hooks. App stays on its single light design. |
+
+### Changes made on Day 2
+
+| File | Action | What it does |
+|---|---|---|
+| `src/components/layout/Navbar.jsx` | Changed | Rewrote nav link styles so non-home pages use readable dark text on cream instead of invisible white text; fixed mobile menu link colors; renamed “TripAI Assistant” to “AI Trip Planner”; removed the duplicate unstyled mobile assistant link; added mobile menu accessibility attributes. |
+| `src/components/layout/Footer.jsx` | Changed | Copyright now says GhumAntey; “List your homestay” link pre-selects owner registration. |
+| `index.html` | Changed | Page title and meta description now use GhumAntey branding. |
+| `src/pages/public/Home.jsx` | Changed | Replaced all TripAI/Ghumantey copy with GhumAntey and “AI Trip Planner”. |
+| `src/pages/public/About.jsx` | Already correct | Already used GhumAntey; no change needed on Day 2. |
+| `src/pages/public/Login.jsx` | Changed | Logo changed to GhumAntey; removed fake demo-account buttons and their hardcoded credentials. |
+| `src/pages/public/Register.jsx` | Changed | Logo changed to GhumAntey; selected role is now sent to the backend; supports pre-selecting owner from the footer link; role buttons have accessible pressed state. |
+| `src/pages/public/AIAssistant.jsx` | Changed | User-facing assistant heading, helper text, and fallback descriptions now say GhumAntey. |
+| `src/pages/traveler/RecommendationForm.jsx` | Changed | User-facing copy now says GhumAntey instead of TripAI. |
+| `src/pages/traveler/TripAIAssistant.jsx` | Changed | Chat copy now says GhumAntey AI Planner; mock reply behavior is intentionally still present until Day 5. |
+| `src/components/shared/ProfileSettings.jsx` | Added | Shared traveller/owner profile form: edits full name, phone number, and avatar URL; email is read-only; shows saved values; falls back to initials when no photo exists or image fails; shows inline errors and toast on success. |
+| `src/pages/traveler/Profile.jsx` | Changed | Now uses the shared `ProfileSettings` component; theme selector removed. |
+| `src/pages/owner/OwnerProfile.jsx` | Changed | Now uses the same shared `ProfileSettings` component as travellers; theme selector removed. |
+| `src/context/AuthContext.jsx` | Changed | Registration sends `role`; profile update calls `PATCH /auth/me` and updates the logged-in user; normalises phone/avatar/joined date; formats API validation errors nicely. |
+| `src/context/AppContext.jsx` | Changed | Removed the duplicate local-only dark-mode state and effect. |
+| `src/main.jsx` | Changed | Removed the empty `ThemeProvider` wrapper. |
+| `src/context/ThemeContext.jsx` | Removed | Was a non-functional stub returning `theme: 'light'` with no `setTheme`, which caused the crash. |
+| `src/hooks/useTheme.js` | Removed | Only existed for the broken theme context. |
+| `src/components/ThemeToggle.jsx` | Removed | Unused theme toggle tied to the broken context. |
+| `src/components/shared/ThemeSelector.jsx` | Removed | Unused old theme selector. |
+| `src/data/users.js` | Removed | Unused mock users file containing fake demo emails/passwords. |
+| `backend/app/schemas/user.py` | Changed | Added role validation on registration (traveller/owner, invalid rejected), added `UserUpdate` schema, added `profile_image` and `created_at` to `UserResponse`. |
+| `backend/app/schemas/auth.py` | Changed | Removed duplicate `UserResponse` and unused registration schema so there is one user response shape. |
+| `backend/app/services/auth_service.py` | Changed | Saves the chosen role (`owner` or `user`); added `update_user_profile` for name, phone, and avatar updates. |
+| `backend/app/api/auth.py` | Changed | Uses the single user response schema; added protected `PATCH /auth/me` endpoint for profile updates. |
+| `backend/tests/test_auth_baseline.py` | Changed | Added tests for owner registration, traveller registration, invalid role rejection, profile save + relogin persistence, partial profile update/avatar clear, and auth/validation failures. |
+
+### Verification results on Day 2
+
+- Backend tests: **13 passed**.
+- Frontend production build: passed (`vite build`, 2.63s).
+- Live temporary API check: registered an owner, logged in, updated name/phone/avatar via
+  `PATCH /auth/me`, and fetched the saved values from `GET /auth/me`.
+- Local backend restarted on port 8000 with `/health` returning `status: ok`.
+- Search confirmed no user-facing “TripAI” copy remains in the frontend. Remaining occurrences
+  are only internal component/file names, mock-data comments, and CSS comments.
+- Fake demo login buttons and fake demo user file removed.
+
+---
+
 ## Running List of Known Items for Later Days
 
 These were found during the baseline audit and are scheduled for their roadmap days. They are not
 hidden: they are still present on Day 1.
 
-- Day 2: fix navbar contrast, unify “Ghumantey” branding, accept traveller/owner role on
-  registration, fix/remove fake demo login, persist profile edits, fix theme toggle crash.
 - Day 3: destination data QA, image upload service, pilot homestay photos, MVP schema migration
   (verification fields, `homestay_images`, inquiries, saved trips, recommendation logs).
 - Day 4–5: replace offline-tunnel AI query with a planner that has a local fallback; extract

@@ -10,27 +10,7 @@ const AppContext = createContext(null)
 let toastId = 0
 
 export function AppProvider({ children }) {
-    const { user, loading: authLoading } = useAuth()
-    const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('tripai_theme')
-    if (saved) return saved === 'dark'
-    return false
-  })
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark')
-      localStorage.setItem('tripai_theme', 'dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-      localStorage.setItem('tripai_theme', 'light')
-    }
-  }, [darkMode])
-
-  const toggleDarkMode = useCallback(() => {
-    setDarkMode((prev) => !prev)
-  }, [])
-
+  const { user, loading: authLoading } = useAuth()
   const [favoriteDestinations, setFavoriteDestinations] = useState(['d1'])
   const [favoriteHomestays, setFavoriteHomestays] = useState(['h1'])
   const [bookings, setBookings] = useState([])
@@ -265,8 +245,6 @@ export function AppProvider({ children }) {
   return (
     <AppContext.Provider
       value={{
-        darkMode,
-        toggleDarkMode,
         favoriteDestinations,
         favoriteHomestays,
         toggleFavoriteDestination,
