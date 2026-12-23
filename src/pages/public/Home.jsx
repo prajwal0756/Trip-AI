@@ -1,5 +1,6 @@
 // import { useState } from 'react'
-import { useEffect, useState } from 'react'
+// import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { FaSearch, FaMagic, FaShieldAlt, FaLeaf, FaComments } from 'react-icons/fa'
@@ -15,6 +16,26 @@ import { reviews } from '../../data/reviews'
 // const featuredHomestays = homestays.slice(0, 3)
 const testimonials = reviews.slice(0, 3)
 
+const HERO_ROTATION_INTERVAL = 7000
+
+function getHeroImageUrl(imageUrl) {
+  if (typeof imageUrl !== 'string' || !imageUrl.trim()) return null
+
+  try {
+    // const apiBaseUrl = new URL(api.defaults.baseURL, window.location.origin)
+    // if (!apiBaseUrl.pathname.endsWith('/')) {
+    //   apiBaseUrl.pathname = `${apiBaseUrl.pathname}/`
+    // }
+    // const url = new URL(imageUrl.trim(), apiBaseUrl)
+    const url = new URL(imageUrl.trim(), window.location.origin)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? url.href
+      : null
+  } catch {
+    return null
+  }
+}
+
 export default function Home() {
   const [query, setQuery] = useState('')
   const [popularDestinations, setPopularDestinations] = useState([])
@@ -22,12 +43,88 @@ export default function Home() {
   const [featuredHomestays, setFeaturedHomestays] = useState([])
   const [featuredHomestaysError, setFeaturedHomestaysError] = useState('')
   const navigate = useNavigate()
+  const [activeHeroImage, setActiveHeroImage] = useState(null)
+  const [failedHeroImages, setFailedHeroImages] = useState(() => new Set())
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  )
+
+  const heroImageUrls = useMemo(
+    () =>
+      [...new Set(
+        popularDestinations
+          .flatMap((destination) => destination.images)
+          .map((imageUrl) => getHeroImageUrl(imageUrl))
+          .filter(Boolean)
+      )],
+    [popularDestinations]
+  )
+  const availableHeroImages = useMemo(
+    () => heroImageUrls.filter((imageUrl) => !failedHeroImages.has(imageUrl)),
+    [failedHeroImages, heroImageUrls]
+  )
+
+  const getHeroImageUrls = (destination) => {
+    return {
+      ...destination,
+      images: Array.isArray(destination.images)
+        ? destination.images.map((image) => image.image_url)
+        : [],
+    }
+  }
+
+  useEffect(() => {
+    if (availableHeroImages.length === 0) {
+      setActiveHeroImage(null)
+      return
+    }
+
+    setActiveHeroImage((currentImage) =>
+      availableHeroImages.includes(currentImage)
+        ? currentImage
+        : availableHeroImages[Math.floor(Math.random() * availableHeroImages.length)]
+    )
+  }, [availableHeroImages])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+
+    const motionPreference = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    )
+    const updateMotionPreference = () =>
+      setPrefersReducedMotion(motionPreference.matches)
+
+    updateMotionPreference()
+    motionPreference.addEventListener('change', updateMotionPreference)
+
+    return () =>
+      motionPreference.removeEventListener('change', updateMotionPreference)
+  }, [])
+
+  useEffect(() => {
+    if (prefersReducedMotion || availableHeroImages.length < 2) return
+
+    const intervalId = window.setInterval(() => {
+      setActiveHeroImage((currentImage) => {
+        const nextImages = availableHeroImages.filter(
+          (imageUrl) => imageUrl !== currentImage
+        )
+        return nextImages[Math.floor(Math.random() * nextImages.length)]
+      })
+    }, HERO_ROTATION_INTERVAL)
+
+    return () => window.clearInterval(intervalId)
+  }, [availableHeroImages, prefersReducedMotion])
 
   useEffect(() => {
     let active = true
 
     api
-    .get('/destinations/popular', { params: { limit: 3 } })
+    // .get('/destinations/popular', { params: { limit: 3 } })
+    .get('/destinations/popular', { params: { limit: 10 } })
     .then(({ data }) => {
       if (!active) return
       setPopularDestinations(
@@ -39,6 +136,9 @@ export default function Home() {
             reviewCount: destination.review_count || 0,
             description: destination.description || '',
             image: destination.images?.[0]?.image_url || null,
+            images: Array.isArray(destination.images)
+              ? destination.images.map((image) => image.image_url)
+              : [],
             estimatedBudget: destination.estimated_budget_npr || 0,
           }))
         )
@@ -88,19 +188,42 @@ export default function Home() {
     <div>
       {/* Hero */}
       <section className="relative bg-navy-900 dark:bg-navy-950 text-white transition-colors duration-300">
-        <div className="absolute inset-0 overflow-hidden">
+        {/* <div className="absolute inset-0 overflow-hidden">
           <img
             // src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1600&q=80"
             src="https://images.unsplash.com/photo-1643548947288-fbf86caf414a?q=80&w=1402&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
             alt="Nepal Mountain Panorama"
             className="h-full w-full object-cover opacity-70 dark:opacity-100 transition-opacity duration-300"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/70 to-navy-800/40 dark:from-navy-950 dark:via-navy-950/95 dark:to-navy-900/60 transition-colors duration-300" />
+          /> */}
+          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#102D3B] via-navy-900 to-navy-950">
+            {availableHeroImages.map((imageUrl) => (
+              <img
+                key={imageUrl}
+                src={imageUrl}
+                alt=""
+                aria-hidden="true"
+                onError={() =>
+                  setFailedHeroImages((failedImages) => {
+                    const nextFailedImages = new Set(failedImages)
+                    nextFailedImages.add(imageUrl)
+                    return nextFailedImages
+                  })
+                }
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+                  // activeHeroImage === imageUrl ? 'opacity-70' : 'opacity-0'
+                  activeHeroImage === imageUrl ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            ))}
+          {/* <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/70 to-navy-800/40 dark:from-navy-950 dark:via-navy-950/95 dark:to-navy-900/60 transition-colors duration-300" /> */}
+          {/* <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/55 to-navy-950/30 transition-colors duration-300" /> */}
+          <div className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-950/35 to-navy-950/15 transition-colors duration-300" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-900/20 via-transparent to-transparent pointer-events-none" />
         </div>
 
         {/* <div className="relative mx-auto flex min-h-[680px] max-w-7xl items-center justify-center px-4 py-20 sm:px-6 lg:px-8"> */}
-        <div className="relative mx-auto flex min-h-[560px] max-w-7xl items-center justify-center px-4 py-12 sm:min-h-[680px] sm:px-6 sm:py-20 lg:px-8">
+        {/* <div className="relative mx-auto flex min-h-[560px] max-w-7xl items-center justify-center px-4 py-12 sm:min-h-[680px] sm:px-6 sm:py-20 lg:px-8"> */}
+        <div className="relative mx-auto flex min-h-[630px] max-w-7xl items-center justify-center px-4 py-12 sm:min-h-[750px] sm:px-6 sm:py-20 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -112,10 +235,10 @@ export default function Home() {
             </p>
             {/* <h1 className="mx-auto max-w-4xl font-display text-4xl font-medium leading-[1.08] text-white drop-shadow-sm sm:text-5xl lg:text-6xl"> */}
             <h1 className="mx-auto max-w-4xl font-display text-3xl font-medium leading-[1.08] text-white drop-shadow-sm sm:text-5xl lg:text-6xl">
-              Find a place that feels like it was picked just for <span className="text-terracotta-400">you.</span>
+              Discover Nepal.  <span className="text-terracotta-400">Your way.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-3xl text-base font-normal leading-relaxed text-sand-100/90 sm:text-lg">
-                 Tell us what you’re looking for, and let GhumAntey turn your travel ideas into personalized places to explore.           
+                 Tell us what you love, and let Ghumantey discover destinations and stays that match your travel style.           
             </p>
 
                     {/* Search bar overlapping hero/content boundary */}
@@ -137,7 +260,7 @@ export default function Home() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ask TripAI anything about your trip..."
+                placeholder="Where would you love to explore?"
                 className="w-full rounded-xl bg-transparent py-4 pl-12 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none sm:text-base"
               />
             </div>
@@ -194,7 +317,8 @@ export default function Home() {
           </Button>
         </div>
         <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {popularDestinations.map((d) => (
+          {/* {popularDestinations.map((d) => ( */}
+          {popularDestinations.slice(0, 3).map((d) => (
             <DestinationCard key={d.id} destination={d} />
           ))}
         </div>
