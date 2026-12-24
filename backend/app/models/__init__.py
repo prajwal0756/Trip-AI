@@ -11,6 +11,10 @@ from app.models.destination_mapping import (
     DestinationActivity,
 )
 from app.models.homestay import Homestay
+from app.models.homestay_image import HomestayImage
+from app.models.inquiry import Inquiry
+from app.models.saved_trip import SavedTrip, TripItem
+from app.models.recommendation_log import RecommendationLog
 from app.models.review import Review
 from app.models.favorite import Favorite
 from app.models.destination_embedding import DestinationEmbedding

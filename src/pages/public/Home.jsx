@@ -398,7 +398,7 @@ export default function Home() {
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
           {[
             { icon: FaMagic, title: 'Personalized matching', text: 'Recommendations based on your budget, travel style, and activities — not generic top-10 lists.' },
-            { icon: FaShieldAlt, title: 'Verified homestays', text: 'Every homestay is reviewed by real travelers, with ratings you can actually trust.' },
+            { icon: FaShieldAlt, title: 'Local homestays', text: 'Discover community-run stays across Nepal. Owner-managed listings are being rolled out with verification.' },
             { icon: FaLeaf, title: 'Local, sustainable stays', text: 'Stay with local families and small hosts instead of large chain hotels.' },
           ].map((item) => (
             <div key={item.title} className="rounded-2xl bg-[#FFFCF7] border border-navy-900/10 p-6 shadow-sm">

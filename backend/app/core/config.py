@@ -41,11 +41,34 @@ class Settings(BaseSettings):
 
     AI_SERVICE_TOKEN: str = ""
 
+    # Image storage (Cloudinary for now; storage service is provider-agnostic)
+    CLOUDINARY_CLOUD_NAME: str = ""
+
+    CLOUDINARY_API_KEY: str = ""
+
+    CLOUDINARY_API_SECRET: str = ""
+
+    CLOUDINARY_FOLDER: str = "ghumantey/homestays"
+
+    MAX_IMAGE_UPLOAD_MB: int = 5
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def cloudinary_configured(self) -> bool:
+        return bool(
+            self.CLOUDINARY_CLOUD_NAME.strip()
+            and self.CLOUDINARY_API_KEY.strip()
+            and self.CLOUDINARY_API_SECRET.strip()
+        )
+
+    @property
+    def max_image_upload_bytes(self) -> int:
+        return self.MAX_IMAGE_UPLOAD_MB * 1024 * 1024
 
     @property
     def cors_origins(self) -> list[str]:

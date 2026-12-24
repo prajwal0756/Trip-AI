@@ -14,9 +14,10 @@ it was checked — before committing the day's work.
 - **Branch:** `mvp/20-day-build`
 - **Baseline commit:** `a8f43bc` — `chore: snapshot pre-MVP baseline`
 - **Baseline tag:** `pre-mvp-baseline`
-- **Completed:** Day 0 (baseline snapshot), Day 1 (D1-01 to D1-05), and Day 2 (D2-01 to D2-06)
-- **Next:** Day 3 — destination data QA, media upload service, pilot homestay photos, and MVP
-  schema migration
+- **Completed:** Day 0 (baseline snapshot), Day 1 (D1-01 to D1-05), Day 2 (D2-01 to D2-06),
+  and Day 3 (D3-01, D3-03, D3-04; D3-02 partially prepared and waiting for real owner photos
+  plus Cloudinary credentials)
+- **Next:** Day 4 — natural-language trip planner endpoint with preference extraction
 - **Git note:** Day 1 commit `7142f79` is saved locally on `mvp/20-day-build`. GitHub rejected
   the branch push because the saved token lacks the `workflow` scope needed to upload the CI
   file. The user will push later; development continues locally.
@@ -310,13 +311,120 @@ plans.
 
 ---
 
+## Day 3 — Data QA, Image Upload Service, and MVP Schema Migration
+
+### In simple words
+
+Day 3 made the travel data safer to trust and prepared the database and photo pipeline for the
+rest of the MVP. We checked every destination and homestay record, wrote a QA report, hid one
+duplicate homestay, and linked active homestays to the nearest destination so destination pages
+can show nearby stays. We fixed misleading rating wording so imported scores are clearly marked
+as initial/imported scores instead of pretending they are GhumAntey traveller reviews. We also
+built the Cloudinary photo upload service with real file-type and 5 MB size checks, added the
+owner verification and trip/inquiry/recommendation tables to the database, and tested the
+migration with a fresh backup and a full local PostgreSQL rehearsal.
+
+Pilot homestay photos (D3-02) are **not** finished because there are no real owner-approved
+homestay photos and no Cloudinary credentials yet. We did not invent or use stock photos. The
+upload service and a manifest-based seeding script are ready for when both are available.
+
+### Task checklist
+
+| Task | What it covers | Status | How it was checked |
+|---|---|---|---|
+| D3-01 | Destination/homestay QA report, safe fixes/quarantine, rating wording correction | Done | Added `backend/scripts/data_qa.py` and `docs/ghumantey/audit/D3_DATA_QA_REPORT.md`. Checked 1,723 destinations and 273 homestays: 0 destination duplicates, 0 blank category/activity mappings, 0 invalid coordinates; 1,421 destinations still need real photos; 1 duplicate homestay group found. Quarantined duplicate `GDK031` (kept owner-linked `GDK003`), linked 272 active homestays to their nearest destination, and labelled imported ratings across cards and details. |
+| D3-02 | Homestay image storage and real photos for 5–10 pilot homestays | In progress — blocked | Storage upload service and `backend/scripts/seed_homestay_images.py` are ready, but `homestay_images` has 0 rows because real pilot photos and Cloudinary credentials are not available yet. No fake/stock photos were added. |
+| D3-03 | Image upload service with JPG/PNG/WEBP and ≤5 MB validation | Done | Added `POST /uploads/images` (owner/admin only). Real file signatures are checked, not filenames; bad type returns 415, oversized returns 413, missing storage config returns 503. Mocked tests cover success, authorisation, bad type, oversized file, and unconfigured storage. Live API check returned 415 for bad image and 503 without credentials. |
+| D3-04 | MVP schema migration: verification fields, `homestay_images`, `inquiries`, `saved_trips`, `recommendation_logs` | Done | Added migration `d3a1f4c2b9e0` (also adds `trip_items` needed by Day 6). Fresh SQLite upgrade/downgrade passed; restored the Day 3 backup into local PostgreSQL, stamped baseline, upgraded and downgraded successfully, then applied to Neon after a fresh backup. Verified 20 tables, 272 active homestays, 272 linked to a destination, and `GDK031` inactive. |
+
+### Changes made on Day 3
+
+| File | Action | What it does |
+|---|---|---|
+| `docs/ghumantey/audit/D3_DATA_QA_REPORT.md` | Added | Plain report of destination/homestay checks, duplicate details, rating provenance, fixes applied, and remaining content gaps. |
+| `backend/scripts/data_qa.py` | Added | Re-runnable QA script that checks duplicates, image gaps, tags/categories/activities, coordinates, and rating provenance. With `--apply-fixes`, quarantines the duplicate homestay and links active homestays to the nearest destination within 50 km. |
+| `backend/scripts/seed_homestay_images.py` | Added | Uploads real owner-provided cover/gallery photos through the storage service from a JSON manifest and saves rows in `homestay_images`. It refuses to run unless real files exist; it does not create placeholder images. |
+| `backend/app/core/config.py` | Changed | Added Cloudinary settings (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, folder) and configurable upload size (default 5 MB), plus safe helper properties. |
+| `backend/.env.example` | Changed | Added empty Cloudinary placeholders and upload-size setting for local setup. No real secrets are stored in the repository. |
+| `backend/requirements.txt`, `backend/requirements-ci.txt` | Changed | Added the Cloudinary Python SDK so local and CI installs can import the upload service. |
+| `backend/app/services/storage_service.py` | Added | Validates uploaded bytes by actual JPG/PNG/WEBP signature and maximum size, configures Cloudinary, uploads to the configured folder, and returns URL/public ID metadata. |
+| `backend/app/api/uploads.py` | Added | New protected `POST /uploads/images` endpoint for owners/admins. Returns a clear error for wrong role, bad type, oversized file, or missing Cloudinary setup. |
+| `backend/app/main.py` | Changed | Registered the new uploads router. |
+| `backend/app/models/homestay.py` | Changed | Added destination link, business type, verification status/reason/verifier/time, active flag, timestamps, and image relationship + cover-image fallback property. |
+| `backend/app/models/homestay_image.py` | Added | New `homestay_images` table model for cover/gallery photos with sort order, Cloudinary public ID, and uploaded time. |
+| `backend/app/models/inquiry.py` | Added | New `inquiries` table model for traveller/owner trip enquiries and status/reply tracking. |
+| `backend/app/models/saved_trip.py` | Added | New `saved_trips` and `trip_items` models so Day 6 can save real trip plans in the database instead of only the browser. |
+| `backend/app/models/recommendation_log.py` | Added | New `recommendation_logs` model to record AI queries, preferences, returned destination IDs, latency, and feedback. |
+| `backend/app/models/__init__.py` | Changed | Registered the new models so Alembic and tests see every table. |
+| `backend/app/schemas/homestay.py` | Changed | Public homestay responses now include destination link, verification status, active flag, cover image URL, and image gallery list. |
+| `backend/app/services/homestay_service.py` | Changed | Public homestay queries now hide inactive/pending/rejected rows, load images, and add destination-based discovery: linked stays first, then same-district stays. |
+| `backend/app/api/homestay.py` | Changed | All public homestay endpoints use active/visible filtering and return image data. Added `GET /homestays/destination/{destination_id}` for nearby stays. |
+| `backend/migrations/versions/d3a1f4c2b9e0_mvp_day3_schema.py` | Added | Alembic migration adding homestay verification/owner fields and the five new tables (`homestay_images`, `inquiries`, `saved_trips`, `trip_items`, `recommendation_logs`) with indexes and rollback support. Marks existing imported homestays as `unverified` rather than falsely approved. |
+| `backend/tests/test_migrations.py` | Changed | Now verifies the new tables and homestay columns exist after upgrade and that full downgrade removes them. |
+| `backend/tests/test_uploads.py` | Added | Tests format detection/validation, traveller rejection, successful owner upload with mocked storage, bad type/size rejection, and missing-configuration error. |
+| `backend/tests/test_homestays.py` | Added | Tests destination-based ordering, cover/gallery data, and hiding rejected/pending stays while keeping approved and legacy unverified stays visible. |
+| `src/components/shared/StarRating.jsx` | Changed | Supports a label instead of a review count so imported scores do not look like verified traveller review counts. |
+| `src/components/cards/DestinationCard.jsx`, `src/components/cards/HomestayCard.jsx` | Changed | Rating shown as “initial score”; homestay card uses the new cover/gallery image fields from the API. |
+| `src/pages/public/DestinationDetails.jsx` | Changed | Shows “Initial rating / Imported score” and explains that the star score is imported while GhumAntey user reviews are listed separately. Loads nearby homestays from the destination API. |
+| `src/pages/public/HomestayDetails.jsx` | Changed | Shows cover plus gallery thumbnails when present, and labels the displayed rating as an imported initial score. |
+| `src/pages/public/Home.jsx` | Changed | Replaced the claim “Every homestay is reviewed by real travelers” with honest wording about local stays and owner-managed listings being rolled out with verification. |
+| `src/pages/traveler/TravelerDashboard.jsx` | Changed | Recommended destination score is also labelled as initial. |
+
+No files were removed on Day 3.
+
+### Database safety and Neon changes
+
+1. Took a fresh ignored backup before any schema change:
+   `backups/neon_pre_day3_20261224_185357.sql` (~1.0 MB, 14 tables).
+2. Restored that backup into a temporary local PostgreSQL database,
+   `tripai_day3_rehearsal`, verified all data, stamped the baseline revision, upgraded to
+   `d3a1f4c2b9e0`, checked counts/tables, and downgraded back to baseline successfully.
+3. On Neon, verified the 14 baseline tables matched, stamped `b11b5cb7fff1`, then ran
+   `alembic upgrade head`. No baseline `upgrade` was run directly against Neon.
+4. Ran the QA script with fixes: quarantined `GDK031` and linked 272 active homestays to their
+   nearest destination (within 50 km).
+5. Final Neon state verified: revision `d3a1f4c2b9e0 (head)`, 20 tables, 1,723 destinations,
+   273 homestays (272 active, 1 quarantined rejected), 272 linked to destinations, 10 users,
+   6 bookings, 4 reviews, 306 destination images.
+
+### Verification results on Day 3
+
+- Backend tests: **19 passed**.
+- Frontend production build: passed (`vite build`, about 3 seconds; existing bundle-size warning only).
+- Migration tests: fresh SQLite upgrade to head and downgrade to base passed; PostgreSQL restore
+  rehearsal upgrade/downgrade passed; Neon upgrade applied and final state checked.
+- Live API checks after restarting backend:
+  - `/health` → 200, database ok.
+  - `/homestays/destination/266?limit=2` → returned nearby homestays with new fields.
+  - `/homestays/GDK031` → 404 (quarantined duplicate hidden).
+  - `POST /uploads/images` bad type → 415; valid type without Cloudinary credentials → 503 with
+    clear setup message.
+- `git diff --check` passed; no secrets added.
+
+### What is still not done or blocked after Day 3
+
+- **D3-02 pilot homestay photos:** waiting for the user to provide real owner-approved photos for
+  5–10 pilot homestays and add Cloudinary credentials to `backend/.env`. Once available, run the
+  seed script and approve the listings. Until then, homestay cards keep the clean placeholder.
+- **Destination photos:** 1,421 destinations still have no image; existing placeholder stays.
+- **Legacy homestays:** 260 ownerless imported records are readable as `unverified` legacy rows;
+  owners can claim/update them during onboarding (Day 11–15). No fake stories/photos were added.
+- **Ratings:** imported baseline scores remain until real GhumAntey reviews replace them; UI now
+  labels them honestly as initial/imported scores.
+- **GitHub push:** still blocked by the saved token lacking `workflow` scope for
+  `.github/workflows/ci.yml`. Commit remains local on `mvp/20-day-build` until the token is
+  fixed or the user pushes through GitHub Desktop/SSH.
+
+---
+
 ## Running List of Known Items for Later Days
 
 These were found during the baseline audit and are scheduled for their roadmap days. They are not
 hidden: they are still present on Day 1.
 
-- Day 3: destination data QA, image upload service, pilot homestay photos, MVP schema migration
-  (verification fields, `homestay_images`, inquiries, saved trips, recommendation logs).
+- Day 3 pending finish: upload real owner-approved photos for 5–10 pilot homestays and add
+  Cloudinary credentials (D3-02). The upload service, seed script, QA report, and MVP schema
+  migration are done.
 - Day 4–5: replace offline-tunnel AI query with a planner that has a local fallback; extract
   preferences; evaluation set; replace mock assistant widget.
 - Day 6: replace the browser-only trip plan draft with `saved_trips` / `trip_items` database

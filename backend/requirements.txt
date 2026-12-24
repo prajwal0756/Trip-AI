@@ -41,3 +41,4 @@ openpyxl
 
 requests
 faiss-cpu
+cloudinary==1.49.0

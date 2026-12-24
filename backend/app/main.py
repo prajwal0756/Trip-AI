@@ -14,6 +14,7 @@ from app.api.homestay import router as homestay_router
 from app.api.search_history import router as search_history_router
 from app.api.booking import router as booking_router
 from app.api.owner import router as owner_router
+from app.api.uploads import router as uploads_router
 from app.core.config import settings
 from app.core.database import engine
 from app.core.logging import configure_logging
@@ -56,6 +57,7 @@ app.include_router(ai_router)
 app.include_router(homestay_router)
 
 app.include_router(owner_router)
+app.include_router(uploads_router)
 app.include_router(search_history_router)
 app.include_router(booking_router)
 app.include_router(review_router)

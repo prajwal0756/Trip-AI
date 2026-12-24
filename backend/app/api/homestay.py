@@ -1,18 +1,31 @@
-# from fastapi import APIRouter, Depends, Query
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.database import get_db
 from app.models.homestay import Homestay
 from app.schemas.homestay import HomestayResponse
-# from app.services.homestay_service import search_homestays
-from app.services.homestay_service import get_homestay, search_homestays
+from app.services.homestay_service import (
+    get_homestay,
+    get_homestays_for_destination,
+    search_homestays,
+)
 
 
 router = APIRouter(
     prefix="/homestays",
     tags=["Homestays"],
 )
+
+
+def _active_query(db: Session):
+    return (
+        db.query(Homestay)
+        .options(selectinload(Homestay.images))
+        .filter(
+            Homestay.is_active.is_(True),
+            Homestay.verification_status.in_(["approved", "unverified"]),
+        )
+    )
 
 
 # =====================================================
@@ -50,7 +63,7 @@ def get_homestays(
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    query = db.query(Homestay)
+    query = _active_query(db)
 
     if district:
         query = query.filter(
@@ -92,7 +105,7 @@ def get_homestays_by_district(
     db: Session = Depends(get_db),
 ):
     return (
-        db.query(Homestay)
+        _active_query(db)
         .filter(
             Homestay.district.ilike(
                 district.strip()
@@ -105,6 +118,26 @@ def get_homestays_by_district(
         .limit(limit)
         .all()
     )
+
+# =====================================================
+# HOMESTAYS NEAR A DESTINATION
+# =====================================================
+
+@router.get(
+    "/destination/{destination_id}",
+    response_model=list[HomestayResponse],
+)
+def get_homestays_by_destination(
+    destination_id: int,
+    limit: int = Query(default=6, ge=1, le=20),
+    db: Session = Depends(get_db),
+):
+    return get_homestays_for_destination(
+        db,
+        destination_id,
+        limit,
+    )
+
 
 # =====================================================
 # HOMESTAY DETAILS

@@ -99,7 +99,7 @@ export default function TravelerDashboard() {
                 <img src={d.image} alt={d.name} className="h-12 w-12 rounded-xl object-cover" />
                 <div className="flex-1">
                   <p className="text-sm font-medium text-ink-900">{d.name}</p>
-                  <StarRating rating={d.rating} size={10} />
+                  <StarRating rating={d.rating} size={10} label="initial" />
                 </div>
               </Link>
             ))}

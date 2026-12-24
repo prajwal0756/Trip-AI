@@ -57,12 +57,6 @@ export default function HomestayCard({
     0
   )
 
-  const reviewCount = Number(
-    homestay.review_count ??
-    homestay.reviewCount ??
-    0
-  )
-
   const price = Number(
     homestay.price_per_night_npr ??
     homestay.price ??
@@ -88,9 +82,11 @@ export default function HomestayCard({
     )
 
   const image =
+    homestay.cover_image_url ??
     homestay.image ??
     homestay.image_url ??
-    null
+    homestay.images?.[0]?.image_url ??
+    (typeof homestay.images?.[0] === 'string' ? homestay.images[0] : null)
 
   const description =
     homestay.description ??
@@ -285,7 +281,7 @@ export default function HomestayCard({
 
             <StarRating
               rating={rating}
-              reviewCount={reviewCount}
+              label="initial score"
             />
 
           </div>

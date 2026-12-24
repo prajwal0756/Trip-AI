@@ -111,10 +111,21 @@ export default function HomestayDetails() {
     .join(', ') || homestay.location || 'Nepal'
   const price = Number(homestay.price_per_night_npr ?? homestay.price ?? 0)
   const rating = Number(homestay.rating ?? homestay.average_rating ?? 0)
-  const reviewCount = Number(homestay.review_count ?? homestay.reviewCount ?? 0)
   const guests = Number(homestay.max_guests ?? homestay.capacity ?? 0)
   const rooms = Number(homestay.room_count ?? 0)
-  const image = homestay.image || homestay.image_url || homestay.images?.[0]
+  const gallery = Array.isArray(homestay.images)
+    ? homestay.images
+        .map((item) => (typeof item === 'string' ? item : item?.image_url))
+        .filter(Boolean)
+    : []
+  const image =
+    homestay.cover_image_url ||
+    homestay.image ||
+    homestay.image_url ||
+    (typeof homestay.images?.[0] === 'string'
+      ? homestay.images[0]
+      : homestay.images?.[0]?.image_url) ||
+    null
   const description =
     homestay.description || 'A welcoming local stay, ready to be discovered.'
   const mealTypes = toList(homestay.meal_types)
@@ -152,6 +163,20 @@ export default function HomestayDetails() {
         </div>
       </section>
 
+      {gallery.length > 1 && (
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {gallery.slice(0, 4).map((photo) => (
+            <img
+              key={photo}
+              src={photo}
+              alt={`${name} gallery`}
+              loading="lazy"
+              className="h-24 w-full rounded-xl object-cover sm:h-28"
+            />
+          ))}
+        </div>
+      )}
+
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-8">
           <section className="flex flex-col gap-4 border-b border-navy-900/10 pb-6 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
@@ -165,7 +190,7 @@ export default function HomestayDetails() {
               </p>
             </div>
             {rating > 0 && (
-              <StarRating rating={rating} reviewCount={reviewCount} />
+              <StarRating rating={rating} label="imported initial score" />
             )}
           </section>
 

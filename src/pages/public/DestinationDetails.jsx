@@ -803,7 +803,7 @@ export default function DestinationDetails() {
 
   useEffect(() => {
     const loadHomestays = async () => {
-      if (!destination?.district) {
+      if (!destination?.destination_id) {
         setHomestayLoading(false)
         return
       }
@@ -812,9 +812,9 @@ export default function DestinationDetails() {
         setHomestayLoading(true)
 
         const response = await api.get(
-          '/homestays/district/' +
+          '/homestays/destination/' +
             encodeURIComponent(
-              destination.district
+              destination.destination_id
             ),
           {
             params: {
@@ -1216,7 +1216,7 @@ export default function DestinationDetails() {
 
               <StarRating
                 rating={rating}
-                reviewCount={reviewCount}
+                label="initial score"
               />
 
             </div>
@@ -1266,15 +1266,21 @@ export default function DestinationDetails() {
 
           <div className="p-5">
             <p className="text-xs text-ink-500 dark:text-[#AAB5C0]">
-              Rating
+              Initial rating
             </p>
 
-            <p className="mt-1 flex items-center gap-1.5 font-semibold text-[#10263A] dark:text-[#F5F3EE]">
+            <p
+              className="mt-1 flex items-center gap-1.5 font-semibold text-[#10263A] dark:text-[#F5F3EE]"
+              title="Imported initial score from travel data, not yet based on GhumAntey traveler reviews"
+            >
               <FaStar
                 size={13}
                 className="text-amber-500"
               />
               {rating.toFixed(1)}
+            </p>
+            <p className="mt-1 text-[11px] text-ink-500 dark:text-[#AAB5C0]">
+              Imported score
             </p>
           </div>
 
@@ -1682,6 +1688,12 @@ export default function DestinationDetails() {
           <h3 className="font-display text-lg font-semibold text-[#10263A] dark:text-[#F5F3EE]">
             Traveler reviews
           </h3>
+
+          <p className="mt-2 text-xs leading-5 text-ink-500 dark:text-[#AAB5C0]">
+            The star rating above is an imported initial score from travel data, not a
+            count of GhumAntey traveler reviews. Reviews written below are from
+            GhumAntey users.
+          </p>
 
           <div className="mt-4 space-y-3">
 

@@ -1,7 +1,19 @@
-from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import case, or_
 
+from app.models.destination import Destination
 from app.models.homestay import Homestay
+
+
+def _active_homestays_query(db: Session):
+    return (
+        db.query(Homestay)
+        .options(selectinload(Homestay.images))
+        .filter(
+            Homestay.is_active.is_(True),
+            Homestay.verification_status.in_(["approved", "unverified"]),
+        )
+    )
 
 
 def get_homestays(
@@ -10,7 +22,7 @@ def get_homestays(
     province: str | None = None,
     limit: int = 20,
 ):
-    query = db.query(Homestay)
+    query = _active_homestays_query(db)
 
     if district:
         query = query.filter(
@@ -45,7 +57,7 @@ def search_homestays(
     search = f"%{query.strip()}%"
 
     return (
-        db.query(Homestay)
+        _active_homestays_query(db)
         .filter(
             or_(
                 Homestay.homestay_name.ilike(search),
@@ -75,7 +87,7 @@ def get_homestay(
     homestay_id: str,
 ):
     return (
-        db.query(Homestay)
+        _active_homestays_query(db)
         .filter(Homestay.homestay_id == homestay_id)
         .first()
     )
@@ -87,9 +99,47 @@ def get_nearby_homestays(
     limit: int = 6,
 ):
     return (
-        db.query(Homestay)
+        _active_homestays_query(db)
         .filter(Homestay.district.ilike(district))
         .order_by(
+            Homestay.rating.desc().nullslast(),
+            Homestay.review_count.desc().nullslast(),
+        )
+        .limit(limit)
+        .all()
+    )
+
+
+def get_homestays_for_destination(
+    db: Session,
+    destination_id: int,
+    limit: int = 6,
+):
+    """Return approved active stays linked to a destination first, then same district."""
+
+    destination = (
+        db.query(Destination)
+        .filter(Destination.destination_id == destination_id)
+        .first()
+    )
+    if destination is None:
+        return []
+
+    linked_first = case(
+        (Homestay.destination_id == destination_id, 0),
+        else_=1,
+    )
+
+    return (
+        _active_homestays_query(db)
+        .filter(
+            or_(
+                Homestay.destination_id == destination_id,
+                Homestay.district.ilike(destination.district),
+            )
+        )
+        .order_by(
+            linked_first,
             Homestay.rating.desc().nullslast(),
             Homestay.review_count.desc().nullslast(),
         )

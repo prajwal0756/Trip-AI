@@ -139,9 +139,7 @@ export default function DestinationCard({ destination }) {
               rating={Number(
                 destination?.rating || 0
               )}
-              reviewCount={Number(
-                destination?.reviewCount || 0
-              )}
+              label="initial score"
             />
           </div>
 

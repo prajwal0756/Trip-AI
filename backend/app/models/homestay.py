@@ -1,6 +1,17 @@
 from app.database.base import Base
 
-from sqlalchemy import Column, String, Integer, Float, Text, ForeignKey
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    func,
+)
+from sqlalchemy.orm import relationship
 
 
 class Homestay(Base):
@@ -11,6 +22,13 @@ class Homestay(Base):
     owner_id = Column(
         Integer,
         ForeignKey("users.user_id"),
+        nullable=True,
+        index=True,
+    )
+
+    destination_id = Column(
+        Integer,
+        ForeignKey("destinations.destination_id"),
         nullable=True,
         index=True,
     )
@@ -48,3 +66,65 @@ class Homestay(Base):
     review_count = Column(Integer)
 
     description = Column(Text)
+
+    # Owner onboarding + admin verification workflow
+    business_type = Column(
+        String(30),
+        nullable=False,
+        default="homestay",
+        server_default="homestay",
+    )
+
+    verification_status = Column(
+        String(20),
+        nullable=False,
+        default="pending",
+        server_default="pending",
+        index=True,
+    )
+
+    verification_reason = Column(Text)
+
+    verified_at = Column(DateTime, nullable=True)
+
+    verified_by = Column(
+        Integer,
+        ForeignKey("users.user_id"),
+        nullable=True,
+    )
+
+    is_active = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+        index=True,
+    )
+
+    created_at = Column(DateTime, server_default=func.now())
+
+    updated_at = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    images = relationship(
+        "HomestayImage",
+        back_populates="homestay",
+        cascade="all, delete-orphan",
+        order_by="HomestayImage.sort_order",
+    )
+
+    @property
+    def cover_image_url(self) -> str | None:
+        """Return the cover image, falling back to the first gallery image."""
+
+        cover = next((image for image in self.images if image.is_cover), None)
+        if cover is not None:
+            return cover.image_url
+
+        if self.images:
+            return self.images[0].image_url
+
+        return None
