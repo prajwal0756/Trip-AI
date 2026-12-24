@@ -337,6 +337,62 @@ upload service and a manifest-based seeding script are ready for when both are a
 | D3-03 | Image upload service with JPG/PNG/WEBP and ≤5 MB validation | Done | Added `POST /uploads/images` (owner/admin only). Real file signatures are checked, not filenames; bad type returns 415, oversized returns 413, missing storage config returns 503. Mocked tests cover success, authorisation, bad type, oversized file, and unconfigured storage. Live API check returned 415 for bad image and 503 without credentials. |
 | D3-04 | MVP schema migration: verification fields, `homestay_images`, `inquiries`, `saved_trips`, `recommendation_logs` | Done | Added migration `d3a1f4c2b9e0` (also adds `trip_items` needed by Day 6). Fresh SQLite upgrade/downgrade passed; restored the Day 3 backup into local PostgreSQL, stamped baseline, upgraded and downgraded successfully, then applied to Neon after a fresh backup. Verified 20 tables, 272 active homestays, 272 linked to a destination, and `GDK031` inactive. |
 
+### Visual summary of Day 3 changes
+
+```mermaid
+flowchart TD
+    subgraph Before["Before Day 3"]
+        B1[1,723 destinations and 273 homestays]
+        B2[No homestay verification fields or homestay photo table]
+        B3[Ratings looked like real traveller reviews]
+        B4[Homestays found by district only]
+        B5[Owner account role existed, but no real owner listing backend]
+    end
+
+    subgraph After["After Day 3"]
+        A1[QA report created: duplicate GDK031 quarantined]
+        A2[272 active homestays linked to nearest destination]
+        A3[Upload API validates JPG/PNG/WEBP up to 5MB and stores via Cloudinary]
+        A4[homestay_images table ready for cover and gallery photos]
+        A5[New tables: inquiries, saved_trips, trip_items, recommendation_logs]
+        A6[Pending/rejected listings hidden; approved and legacy unverified shown]
+        A7[Imported ratings labelled initial scores]
+        A8[Destination page shows nearby homestays using linked destination data]
+    end
+
+    B1 --> A1
+    B1 --> A2
+    B2 --> A3
+    B2 --> A4
+    B2 --> A5
+    B4 --> A8
+    B3 --> A7
+    B5 --> A6
+```
+
+### Visual: owner flow — current vs planned
+
+```mermaid
+flowchart LR
+    subgraph Current["Current state (not finished)"]
+        C1[Owner registers with owner role] --> C2[Login]
+        C2 --> C3[Owner dashboard]
+        C3 --> C4[/owner/add mock form/]
+        C4 --> C5[Saved only in browser memory<br/>random stock photo<br/>no admin approval]
+    end
+
+    subgraph Planned["Planned Day 11–14"]
+        P1[Owner registers / logs in] --> P2[Structured homestay onboarding form<br/>details, address, type, photos]
+        P2 --> P3[Photo upload API saves to Cloudinary<br/>and homestay_images]
+        P3 --> P4[Listing saved as pending]
+        P4 --> P5[Admin reviews queue]
+        P5 -->|Approve| P6[Listing published and discoverable<br/>near its destination]
+        P5 -->|Reject| P7[Owner sees rejection reason<br/>and can fix resubmit]
+    end
+
+    C5 -.->|replace with real flow| P1
+```
+
 ### Changes made on Day 3
 
 | File | Action | What it does |
@@ -403,6 +459,14 @@ No files were removed on Day 3.
 
 ### What is still not done or blocked after Day 3
 
+- **Owner onboarding form and real listing creation (scheduled Day 11–14, not built on Day 3):**
+  registering as an owner only creates the account; it does not yet open a homestay form. The
+  existing `/owner/add` page is a leftover browser-only mock that uses a random stock image and
+  does not save to the backend or go through admin approval. Day 3 only prepared the backend
+  foundation for the real flow: verification fields, `homestay_images`, the Cloudinary upload
+  API, pending/rejected visibility rules, and destination-linked discovery. The real structured
+  form + API is D11-01, verification status is D11-02, admin approval is D12-01, owner CRUD is
+  D14-01, and the real Add/Edit homestay UI with photo upload is D14-02.
 - **D3-02 pilot homestay photos:** waiting for the user to provide real owner-approved photos for
   5–10 pilot homestays and add Cloudinary credentials to `backend/.env`. Once available, run the
   seed script and approve the listings. Until then, homestay cards keep the clean placeholder.
@@ -443,6 +507,8 @@ For each new day, add a section above with:
 
 1. **Day number and simple summary** — what we tried to achieve in plain words.
 2. **Task checklist** — task ID, status, and how it was checked.
-3. **Files added / changed / removed** — path, action, and reason in simple language.
-4. **Commands run and results** — what passed or failed.
-5. **What is still not done or broken** — so nothing gets forgotten.
+3. **Visual summary** — a simple Mermaid or ASCII diagram showing before/after, data flow, or
+   user flow so the change is easier to understand at a glance.
+4. **Files added / changed / removed** — path, action, and reason in simple language.
+5. **Commands run and results** — what passed or failed.
+6. **What is still not done or broken** — so nothing gets forgotten.
