@@ -1,0 +1,187 @@
+{
+  "version": "d4-planner-eval-v1",
+  "reviewed_on": "2026-12-25",
+  "review_method": "Each query and its relevant destination IDs were reviewed by inspecting the real destination records (district/province, category, travel type, activities, best season, budget, duration, rating). Grades are 2 = highly relevant, 1 = relevant, 0 = not relevant (omitted from judgments).",
+  "grade_scale": {
+    "2": "Strong match for the query intent, region, constraints, and season.",
+    "1": "Partial or acceptable match (for example nearby area, softer style match, or weaker season/activity fit).",
+    "0": "Not relevant (not listed)."
+  },
+  "queries": [
+    {
+      "id": "D4-Q01",
+      "query": "3 day cultural trip in Kathmandu Valley under NPR 10000 in October",
+      "intent": "Cultural/heritage sightseeing in Kathmandu Valley within 3 days and NPR 10,000 during October.",
+      "judgments": {"7": 2, "8": 2, "9": 2, "10": 2, "11": 2, "12": 2},
+      "notes": "The six major stupas/temples and Durbar Squares fit region, budget, duration, and October season."
+    },
+    {
+      "id": "D4-Q02",
+      "query": "Best heritage walk in Bhaktapur for a day",
+      "intent": "A one-day heritage walk in Bhaktapur.",
+      "judgments": {"11": 2, "1401": 2, "1316": 1, "1264": 1, "1359": 1},
+      "notes": "Bhaktapur Durbar Square and Old Newari Street/homestay heritage experiences fit. Other Bhaktapur nature/trekking generated records do not."
+    },
+    {
+      "id": "D4-Q03",
+      "query": "Snow mountain view in Langtang in April",
+      "intent": "Mountain views in the Langtang/Rasuwa area in April.",
+      "judgments": {"18": 2, "1267": 2, "1218": 1, "17": 1, "1293": 1, "1451": 1, "1481": 1, "1436": 1, "1362": 1},
+      "notes": "Langtang Valley and mountain-photography trekking routes are strongest; hill viewpoints and Gosaikunda are partial fits."
+    },
+    {
+      "id": "D4-Q04",
+      "query": "2 day hill station sunrise trip near Pokhara in December under 5000",
+      "intent": "Short hill-station/sunrise break near Pokhara in December within NPR 5,000.",
+      "judgments": {"2": 2, "312": 2, "258": 1, "257": 1, "290": 1, "309": 1},
+      "notes": "Sarangkot and Kahun Danda are clear hill/sunrise matches; other Kaski sunrise viewpoints are partial. Dhampus is over budget; Phewa Lake is not a hill-station sunrise spot."
+    },
+    {
+      "id": "D4-Q05",
+      "query": "Budget adventure trip in Kaski for 3 days under 15000",
+      "intent": "Affordable adventure-focused trip in Kaski within 3 days and NPR 15,000.",
+      "judgments": {"2": 2, "47": 2, "309": 2, "303": 1, "310": 1, "1": 1, "49": 1, "34": 1, "285": 1, "281": 1, "314": 1},
+      "notes": "Adventure-tagged Kaski destinations within budget and duration are relevant; stronger for explicit adventure/trekking records."
+    },
+    {
+      "id": "D4-Q06",
+      "query": "5 day wildlife safari in Bardiya in November under 20000",
+      "intent": "Wildlife/safari trip in Bardiya in November within 5 days and NPR 20,000.",
+      "judgments": {"24": 2, "1084": 2, "1065": 1, "1064": 1, "1071": 1, "1079": 1, "1068": 1, "1090": 1},
+      "notes": "Only the main Bardiya National Park and lower-priced wildlife/nature zones fit the under-20,000 budget; generated safari lodges over 20,000 are excluded."
+    },
+    {
+      "id": "D4-Q07",
+      "query": "Cultural village trip in Ilam in October under 6000",
+      "intent": "Cultural/village experience in Ilam in October within NPR 6,000.",
+      "judgments": {"75": 2, "21": 2, "84": 2, "86": 2, "78": 2, "74": 1, "80": 1},
+      "notes": "Tea estates, cultural bazaars, and Antu Danda homestay fit; Gajurmukhi is a partial religious/cultural match."
+    },
+    {
+      "id": "D4-Q08",
+      "query": "Museum and heritage sightseeing in Patan for 1 day",
+      "intent": "One-day museum/heritage sightseeing in Patan (Lalitpur).",
+      "judgments": {"12": 2, "1369": 2, "1440": 1, "1276": 1, "45": 1},
+      "notes": "Patan Durbar Square and Old Newari Street heritage sites are strongest; Khokana is a partial cultural/heritage match."
+    },
+    {
+      "id": "D4-Q09",
+      "query": "Monsoon waterfall trip in July under 5000",
+      "intent": "Waterfall visit during monsoon (July) within NPR 5,000.",
+      "judgments": {"874": 2, "698": 2},
+      "notes": "Only two waterfall records in the budget are marked with June-November season (monsoon-accessible); September-May waterfalls are off-season in July."
+    },
+    {
+      "id": "D4-Q10",
+      "query": "Religious temple visit in Kathmandu for one day",
+      "intent": "One-day religious/temple visit in Kathmandu.",
+      "judgments": {"8": 2, "9": 2, "7": 2, "1472": 2, "1464": 1, "1327": 1, "1223": 1, "1314": 1},
+      "notes": "Major temples/stupas and the Kathmandu religious shrine/monastery records fit."
+    },
+    {
+      "id": "D4-Q11",
+      "query": "Family easy trip in Chitwan with nature walk",
+      "intent": "Easy, family-friendly nature/wildlife trip in Chitwan.",
+      "judgments": {"5": 2, "1385": 1, "1257": 1, "1375": 1, "1395": 1, "1468": 1, "1333": 1, "1283": 1, "1429": 1, "1480": 1},
+      "notes": "Chitwan National Park is the clear easy/family nature match. Generated Chitwan wildlife-safari records are family-friendly but Moderate and lack a nature-walk activity, so they are partial matches."
+    },
+    {
+      "id": "D4-Q12",
+      "query": "Camping and trekking in Manang in April under 50000",
+      "intent": "Trekking/camping trip in Manang in April within NPR 50,000.",
+      "judgments": {"29": 2, "28": 2, "385": 2, "384": 2, "27": 1, "386": 1, "380": 1},
+      "notes": "Manang trekking/camping routes within budget and April season fit; Tilicho Lake is off-season in April, and a few are partial style matches."
+    },
+    {
+      "id": "D4-Q13",
+      "query": "Adventure paragliding trip in Pokhara for 2 days",
+      "intent": "Short adventure/paragliding trip in Pokhara (Kaski) within 2 days.",
+      "judgments": {"2": 2, "258": 1, "303": 1, "1": 1, "310": 1, "309": 1, "49": 1, "34": 1, "285": 1, "281": 1},
+      "notes": "Sarangkot is the clear paragliding match. Other Kaski adventure-tagged destinations within 2 days are partial matches."
+    },
+    {
+      "id": "D4-Q14",
+      "query": "Bird watching and nature walk in Chitwan in winter",
+      "intent": "Chitwan birdwatching/nature winter trip.",
+      "judgments": {"5": 2, "1385": 1, "1257": 1, "1375": 1, "1395": 1, "1468": 1, "1333": 1, "1283": 1, "1429": 1, "1480": 1},
+      "notes": "All listed Chitwan wildlife records have bird watching and Oct-Mar season; Chitwan National Park is strongest because it also has family/easy Nature activities."
+    },
+    {
+      "id": "D4-Q15",
+      "query": "Shopping and local food in Kathmandu in September",
+      "intent": "Shopping and local food experience in Kathmandu in September.",
+      "judgments": {"1217": 2, "9": 1, "1378": 1, "1288": 1},
+      "notes": "Thamel Bazaar is the clear shopping/food match; Boudhanath has shopping, and community homestays have local cuisine tasting. Pashupatinath does not fit."
+    },
+    {
+      "id": "D4-Q16",
+      "query": "Luxury comfortable mountain trip in Gandaki",
+      "intent": "Higher-comfort, high-rated mountain trip in Gandaki province.",
+      "judgments": {"3": 2, "4": 2, "47": 2, "28": 2, "29": 2, "413": 2, "37": 2, "19": 2, "400": 1, "542": 1, "350": 1, "380": 1, "560": 1, "451": 1, "49": 1},
+      "notes": "High-rated Gandaki mountain/trekking destinations with meaningful budgets fit; Ice Lake and Larkya La are partial mountain matches (difficult trek, lower/odd budget), and village homestays/shorter hill trips are partial comfort matches."
+    },
+    {
+      "id": "D4-Q17",
+      "query": "4 day pilgrimage trip to Lumbini under 10000",
+      "intent": "Pilgrimage trip to Lumbini province within 4 days and NPR 10,000.",
+      "judgments": {"6": 2, "907": 2, "908": 2, "909": 1, "910": 1, "911": 1, "929": 1, "930": 1, "931": 1, "932": 1, "933": 1, "934": 1, "935": 1, "936": 1, "978": 1, "1039": 1, "1140": 1, "1146": 1, "1006": 1, "1117": 1, "1132": 1, "1162": 1, "1096": 1, "979": 1, "995": 1, "993": 1, "1173": 1, "1097": 1, "1098": 1, "1007": 1, "1052": 1, "985": 1, "1011": 1},
+      "notes": "All Lumbini-province religious/pilgrimage records within the budget and 4-day duration were reviewed; the Lumbini/Rupandehi cluster is strongest."
+    },
+    {
+      "id": "D4-Q18",
+      "query": "Village homestay experience in Gandaki for 2 days in November",
+      "intent": "Short village/homestay experience in Gandaki in November.",
+      "judgments": {"560": 2, "451": 2, "454": 2, "592": 2, "539": 1, "303": 1, "49": 1, "380": 1, "413": 1, "323": 1, "285": 1, "424": 1, "598": 1, "597": 1, "423": 1, "527": 1, "422": 1, "561": 1, "595": 1, "456": 1, "316": 1},
+      "notes": "Named homestay-experience villages are strongest; other Gandaki villages and village-tour hill stays are partial matches."
+    },
+    {
+      "id": "D4-Q19",
+      "query": "7 day trekking trip in Annapurna region",
+      "intent": "Annapurna-area trekking within 7 days.",
+      "judgments": {"4": 2, "28": 2, "29": 2, "47": 2, "413": 2, "441": 1, "310": 1},
+      "notes": "Poon Hill, Ghandruk, Manang Valley, Thorong La, and Ghorepani fit the Annapurna region. The 12-day ABC row is excluded by the 7-day limit; the 1-day ABC duplicate is a partial data-quality match."
+    },
+    {
+      "id": "D4-Q20",
+      "query": "Relaxing boating trip at Rara Lake in May under 35000",
+      "intent": "Relaxing Rara Lake/Mugu trip in May within NPR 35,000.",
+      "judgments": {"16": 2, "650": 1, "651": 1, "652": 1, "653": 1},
+      "notes": "Rara Lake is the main boating match; Rara National Park and nearby Mugu viewpoints/town are partial alternatives. Rara Lake is listed as Sep-Nov, so May is weaker season."
+    },
+    {
+      "id": "D4-Q21",
+      "query": "Peaceful lake trip near Pokhara for 2 days in October under 8000",
+      "intent": "Peaceful lake trip near Pokhara in October within 2 days and NPR 8,000.",
+      "judgments": {"1": 2, "36": 2, "311": 1, "259": 1, "290": 1, "256": 1},
+      "notes": "Phewa and Begnas are clear lake matches; other Kaski lake-category/lakeside records are partial."
+    },
+    {
+      "id": "D4-Q22",
+      "query": "Family wildlife safari in Chitwan under 10000 for 3 days",
+      "intent": "Family wildlife safari in Chitwan within 3 days and NPR 10,000.",
+      "judgments": {"5": 2},
+      "notes": "Only Chitwan National Park fits both budget and duration; generated safari lodges cost NPR 15,000+."
+    },
+    {
+      "id": "D4-Q23",
+      "query": "Adventure trekking in Everest region for 14 days",
+      "intent": "Trekking/adventure trip in the Everest/Solukhumbu region within 14 days.",
+      "judgments": {"59": 2, "14": 2, "197": 2, "198": 2, "196": 2, "48": 2, "15": 1, "192": 1, "193": 1, "194": 1, "199": 1, "201": 1, "202": 1, "200": 1, "195": 1, "203": 1, "204": 1},
+      "notes": "Everest Base Camp, Sagarmatha, Kala Patthar, Gokyo, Pikey Peak and supporting Everest-region trekking villages fit; shorter cultural/gateway stops are partial."
+    },
+    {
+      "id": "D4-Q24",
+      "query": "Budget friendly nature trip in March with bird watching",
+      "intent": "Affordable nature/birdwatching trip in March.",
+      "judgments": {"714": 2, "948": 2, "1055": 2, "1064": 2, "1079": 2, "1090": 2, "1123": 2, "39": 2, "1065": 1},
+      "notes": "Nature/birdwatching destinations around NPR 3,000 or less with March-compatible season fit. Geruwa River Safari Zone is slightly over NPR 3,000, so it is a partial budget match."
+    },
+    {
+      "id": "D4-Q25",
+      "query": "October trip to Mustang",
+      "intent": "Travel to Mustang district in October.",
+      "judgments": {"37": 2, "322": 2, "346": 2, "332": 2, "329": 2, "19": 1, "325": 2, "323": 2, "320": 1, "350": 1},
+      "notes": "Mustang destinations fit district intent; records whose best_season does not list October are partial season matches."
+    }
+  ]
+}

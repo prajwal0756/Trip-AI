@@ -50,11 +50,13 @@ The platform supports both registered users and guest users for travel recommend
 
 # 2. System Architecture
 
-Ghumantey follows a frontend-backend architecture with a separate AI inference service.
+Ghumantey follows a frontend-backend architecture with a local recommendation planner in the backend and an optional external AI service.
 
-The frontend communicates with the FastAPI backend. The backend handles authentication, database operations, API requests, and communication with the AI service.
+The frontend communicates with the FastAPI backend. The backend handles authentication, database operations, API requests, and trip planning.
 
-The AI recommendation pipeline currently runs on a local MacBook and is exposed to the deployed backend through Cloudflare Tunnel.
+**Day 4 update:** `POST /ai/planner` runs a deterministic local planner inside the backend using the destination database. It does not need a MacBook, Cloudflare Tunnel, or external AI service. The legacy `POST /ai/query` endpoint tries the optional external AI service first and falls back to the same local planner if it is not configured, unreachable, times out, or returns invalid JSON.
+
+The external AI inference service still runs on a local MacBook and is exposed through Cloudflare Tunnel only when configured; it is optional.
 
 ## 2.1 Architecture Diagram
 
@@ -66,9 +68,13 @@ flowchart TD
 
     C --> D[Neon PostgreSQL Database]
 
-    C --> E[Cloudflare Tunnel]
+    C --> P[Local NL Trip Planner<br/>POST /ai/planner]
 
-    E --> F[Local AI Service - MacBook]
+    P --> D
+
+    C -. optional /ai/query first try .-> E[Cloudflare Tunnel]
+
+    E -. optional .-> F[Local AI Service - MacBook]
 
     F --> G[NLP Processing]
     G --> H[Intent Detection]
@@ -82,6 +88,11 @@ flowchart TD
     M --> F
     F --> E
     E --> C
+
+    C -->|external unavailable/invalid| P
+
+    D --> P
+    P --> C
     C --> B
 ```
 
@@ -92,11 +103,12 @@ flowchart TD
 | React Frontend | User interface and interaction |
 | FastAPI Backend | API handling, authentication, and business logic |
 | Neon PostgreSQL | Persistent application data |
-| AI Service | AI inference and recommendation processing |
-| NLP Pipeline | Query processing and intent understanding |
-| Embedding Model | Semantic representation of queries and destinations |
+| Local NL Trip Planner | Rule-based preference extraction, filtering, ranking, and request logging inside the backend |
+| AI Service (optional) | External AI inference and recommendation processing when configured |
+| NLP Pipeline | Query processing and intent understanding in the optional external AI service |
+| Embedding Model | Semantic representation of queries and destinations in the optional external AI service |
 | Recommendation Engine | Destination matching and ranking |
-| Cloudflare Tunnel | Secure communication between Render and the local AI service |
+| Cloudflare Tunnel (optional) | Secure communication between Render and the local AI service when using it |
 
 ---
 
@@ -310,8 +322,9 @@ Different parts of the application are deployed separately according to their re
 | React Frontend | Vercel | Cloud |
 | FastAPI Backend | Render | Cloud |
 | PostgreSQL Database | Neon | Cloud |
-| AI Recommendation Service | Local MacBook | Local |
-| AI Service Public Access | Cloudflare Tunnel | Tunnel |
+| Local NL Trip Planner | FastAPI Backend (Render) | Inside backend |
+| External AI Recommendation Service | Local MacBook | Optional, local |
+| External AI Service Public Access | Cloudflare Tunnel | Optional tunnel |
 | Sentiment Analysis | Not deployed | Excluded for now |
 
 ## 6.1 Frontend – Vercel
@@ -391,9 +404,21 @@ The migrated data includes destination records, homestays, users, bookings, and 
 
 The original local database and backup files have been preserved.
 
-## 6.4 AI Service – Local MacBook
+## 6.4 AI Recommendation – Local Planner and Optional External AI Service
 
-The AI recommendation service runs separately from the deployed backend.
+### Local planner (default, no tunnel required)
+
+The primary Day 4 recommendation endpoint is `POST /ai/planner`. It runs entirely inside the FastAPI backend and uses the destination database. It extracts budget, duration, style, region, activities, and month from the query with simple rules, applies budget/duration/region filters, ranks matching destinations, and returns clear reasons. Every request is stored in `recommendation_logs` with the query, preferences, result IDs, model version, response type, and latency.
+
+The local planner needs no extra service, no tunnel, and no API key. Its baseline evaluation covers 25 human-reviewed queries and is documented in `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md` (mean Precision@5 0.8800, mean NDCG@5 0.8897). The report also lists known limitations; these numbers are a baseline, not a claim of production accuracy.
+
+### Legacy `/ai/query` fallback
+
+The existing `POST /ai/query` route still tries the optional external AI service first when `AI_SERVICE_URL` and `AI_SERVICE_TOKEN` are set. If the external service is not configured, unreachable, times out, or returns invalid JSON, the backend automatically uses the local planner and returns a legacy-compatible response with `fallback_used: true`.
+
+### Optional external AI service
+
+The external AI service is optional and runs separately from the deployed backend.
 
 Its main file is:
 
@@ -415,13 +440,9 @@ It runs locally on:
 http://127.0.0.1:8001
 ```
 
-The Render backend cannot directly access the MacBook's localhost. Therefore, Cloudflare Tunnel exposes the local AI service through a temporary public HTTPS address.
+If you want to use it, the Render backend cannot directly access the MacBook's localhost, so Cloudflare Tunnel must expose it through a temporary public HTTPS address and the tunnel URL must be set in `AI_SERVICE_URL`. When the service or tunnel is unavailable, guest recommendations still work through the local planner fallback.
 
-The backend forwards recommendation requests to the tunnel.
-
-**Important operational limitation:** The AI recommendation feature depends on the MacBook remaining switched on, connected to the internet, and running both the AI service and Cloudflare Tunnel.
-
-The Cloudflare Quick Tunnel URL may change after restarting the tunnel. If it changes, update `AI_SERVICE_URL` in Render.
+**Operational note:** The optional external AI service depends on the MacBook remaining switched on, connected to the internet, and running both the AI service and Cloudflare Tunnel. The Cloudflare Quick Tunnel URL may change after restarting the tunnel; if it changes, update `AI_SERVICE_URL` in Render.
 
 ## 6.5 Sentiment Analysis
 
@@ -644,7 +665,7 @@ https://trip-ai-nu.vercel.app
 
 The website should load from Vercel.
 
-The backend communicates with Neon, while AI recommendation requests travel through Render and Cloudflare Tunnel to the local MacBook AI service.
+The backend communicates with Neon. AI recommendation requests use the backend's local planner by default; if the optional external AI service is configured, the backend tries it first and falls back to the local planner when it is unavailable.
 
 ## 9.6 Step 6 – Test the Application
 
@@ -671,10 +692,10 @@ Perform the following checks:
 | First API request is slow | Render free instance sleeping | Wait for the service to wake up |
 | Registration fails | Backend or database issue | Inspect `/auth/register` response and Render logs |
 | Login fails | Authentication or password issue | Check backend authentication logs |
-| AI recommendations unavailable | Local AI service stopped | Restart `ai_service.py` |
-| AI requests return 502 | Tunnel URL or connectivity issue | Check Cloudflare Tunnel and Render environment |
-| AI requests return 401 | Token mismatch | Check that local and Render tokens match |
-| AI requests time out | Slow inference or unavailable MacBook | Check the local service and model loading |
+| AI recommendations unavailable | Local planner or database issue | Check `/health`, backend logs, and the destination database; the local planner does not need the MacBook or tunnel |
+| Optional external AI fails | Local AI service stopped or tunnel issue | Check logs; `/ai/query` automatically falls back to the local planner, or restart `ai_service.py` and update `AI_SERVICE_URL` |
+| AI requests return 401 from external service | Token mismatch | Check that local and Render tokens match (fallback still handles failure) |
+| AI requests time out or are slow | Slow external inference, unavailable MacBook, or remote database latency | Check the external service/model and Neon latency; local planner baseline latency is in the D4 report |
 | Destination images return 404 | Static image hosting configuration | Check FastAPI static-file mounting and deployed image files |
 | CORS errors | Frontend domain not allowed | Verify backend CORS configuration |
 
@@ -776,13 +797,14 @@ Never replace the production database with a local database without creating and
 
 Current deployment limitations include:
 
-1. The AI recommendation service runs on a local MacBook rather than a dedicated cloud server.
-2. AI recommendations are unavailable when the MacBook or tunnel is offline.
-3. Cloudflare Quick Tunnel URLs may change after restarting.
+1. The optional external AI service runs on a local MacBook rather than a dedicated cloud server and needs Cloudflare Tunnel when used; the backend's local planner fallback works without it.
+2. The local planner is a rule-based baseline with known parsing/ranking limitations documented in `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md`.
+3. Cloudflare Quick Tunnel URLs may change after restarting if the optional external AI service is used.
 4. Render free services may sleep after inactivity.
 5. Production destination image hosting is not yet fully configured.
 6. The sentiment-analysis service is not included in the current production deployment.
 7. Some advanced accommodation functionality may require further implementation and testing.
+8. The unified guest AI Planner page is scheduled for Day 5; Day 4 delivered the backend planner and fallback.
 
 ---
 
@@ -797,7 +819,7 @@ Potential future improvements include:
 - Integrating additional travel preferences.
 - Enhancing activity and accommodation recommendations.
 - Completing sentiment-analysis integration.
-- Adding improved recommendation evaluation metrics.
+- Expanding the Day 4 baseline evaluation set with real traveller queries and feedback, and improving planner parsing/ranking against it.
 - Improving scalability and response times.
 - Adding more comprehensive monitoring and logging.
 
@@ -824,8 +846,8 @@ The system allows users to express travel requirements through natural language 
 
 Its architecture separates the frontend, backend, database, and AI inference components, allowing each component to be maintained independently.
 
-The frontend is deployed on Vercel, the backend on Render, the PostgreSQL database on Neon, and the AI recommendation service currently runs locally through Cloudflare Tunnel.
+The frontend is deployed on Vercel, the backend on Render, and the PostgreSQL database on Neon. Trip recommendations run through the backend's local rule-based planner; the older external AI service remains optional and runs locally through Cloudflare Tunnel when configured.
 
-This hybrid architecture provides a working deployment without requiring paid cloud infrastructure for AI inference.
+This hybrid architecture provides a working deployment without requiring paid cloud infrastructure for AI inference. The Day 4 baseline evaluation and its limitations are documented in `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md`.
 
 **Ghumantey – Discover Nepal, Intelligently.**

@@ -15,9 +15,11 @@ it was checked — before committing the day's work.
 - **Baseline commit:** `a8f43bc` — `chore: snapshot pre-MVP baseline`
 - **Baseline tag:** `pre-mvp-baseline`
 - **Completed:** Day 0 (baseline snapshot), Day 1 (D1-01 to D1-05), Day 2 (D2-01 to D2-06),
-  and Day 3 (D3-01, D3-03, D3-04; D3-02 partially prepared and waiting for real owner photos
-  plus Cloudinary credentials)
-- **Next:** Day 4 — natural-language trip planner endpoint with preference extraction
+  Day 3 (D3-01, D3-03, D3-04; D3-02 partially prepared and waiting for real owner photos
+  plus Cloudinary credentials), and Day 4 (D4-01 to D4-04 — local trip planner, fallback,
+  request logging, and 25-query baseline evaluation)
+- **Next:** Day 5 — unified guest-accessible AI Planner page (D5-01) and replacing the mock
+  assistant widget on its scheduled day
 - **Git note:** Day 1 commit `7142f79` is saved locally on `mvp/20-day-build`. GitHub rejected
   the branch push because the saved token lacks the `workflow` scope needed to upload the CI
   file. The user will push later; development continues locally.
@@ -481,6 +483,179 @@ No files were removed on Day 3.
 
 ---
 
+## Day 4 — Local Natural-Language Trip Planner, Fallback, Logging, and Evaluation
+
+### In simple words
+
+Day 4 made travel search work without the local MacBook AI service or Cloudflare tunnel. We
+added a new backend endpoint, `POST /ai/planner`, that reads a traveller's plain-language query
+and extracts budget, trip length, travel style, region, activities, and month/season using
+simple rules and the real destination database. It then filters and ranks destinations, returns
+a clear reason for each recommendation, and gives helpful 200 responses for empty, unclear, or
+impossible queries instead of crashing with a 500.
+
+Every planner request is stored in the existing `recommendation_logs` table with the query,
+extracted preferences, returned destination IDs, model version, response type, latency, and
+optional logged-in user ID. Guest requests are allowed and logged without a user ID.
+
+The old `POST /ai/query` endpoint used by the existing page now tries the optional external AI
+service first and always falls back to the same local planner if the service is not configured,
+is unreachable, times out, or returns invalid JSON. The fallback response keeps the old response
+shape (`results`, `nlp`, `final_score`) so the current frontend keeps working; it also marks
+`fallback_used: true`.
+
+Finally, we created a human-reviewed 25-query evaluation set and a repeatable evaluation script.
+The baseline planner achieved **0.8800 mean Precision@5**, **0.8897 mean NDCG@5**, **100% hit
+rate at 5**, and a **240.85 ms median latency** (337.92 ms mean against the remote Neon
+database). Known weak spots are written down in the evaluation report. No database migration was
+needed because `recommendation_logs` already existed from Day 3.
+
+### Task checklist
+
+| Task | What it covers | Status | How it was checked |
+|---|---|---|---|
+| D4-01 | Build `POST /ai/planner` with preference extraction (budget, duration, style, region, activities, month) | Done | Added `backend/app/schemas/planner.py`, `backend/app/services/planner_service.py`, and the endpoint in `backend/app/api/ai.py`. Ten sample queries in `backend/tests/test_planner.py` verify extracted preferences and ranked destination results, including image and reason fields. |
+| D4-02 | Reliable local recommendation fallback with graceful ambiguity handling | Done | `/ai/query` tries the optional external service first, then falls back to the local planner on unconfigured/unavailable/timeout/invalid-JSON responses while returning legacy-compatible fields. Empty queries, unknown queries, and too-strict filters return HTTP 200 with helpful messages (`empty_query`, `popular_fallback`, `no_matches`). Tests simulate missing and unreachable AI service configuration with no external network dependency. |
+| D4-03 | Log query, preferences, result IDs, model version, and latency for every planner request | Done | Every `/ai/planner` and `/ai/query` fallback call writes a `recommendation_logs` row through `log_planner_request`. Tests check query text, preferences, destination IDs, model version `ghumantey-local-planner-v1`, response type, latency, guest `user_id = null`, and logged-in `user_id` attachment when a valid Bearer token is sent. Logging failures are caught so they never break the response. |
+| D4-04 | Create a 20–30 query human-reviewed evaluation set; record baseline Precision@5, NDCG@5, latency | Done | Added 25 reviewed queries with graded destination judgments in `docs/ghumantey/evaluation/D4_planner_eval_queries.json`, evaluation script `backend/scripts/evaluate_planner.py`, machine-readable results, and `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md` with metrics, per-query results, and known limitations. |
+
+### Visual summary of Day 4 changes
+
+```mermaid
+flowchart LR
+    subgraph Before["Before Day 4"]
+        B1[Guest query went to /ai/query]
+        B2[Needed MacBook AI service and Cloudflare tunnel]
+        B3[Tunnel down, timeout, or bad JSON caused an error]
+        B4[No structured preference extraction or local ranking]
+        B5[No evaluation set or baseline metrics]
+    end
+
+    subgraph After["After Day 4"]
+        A1[New POST /ai/planner runs inside backend]
+        A2[Rule-based prefs: budget, days, style, region, activities, month]
+        A3[Hard filters: budget, duration, region]
+        A4[Soft scoring: style, activities, season, quality, query words]
+        A5[Graceful 200 messages: empty_query, popular_fallback, no_matches]
+        A6[Every request logged to recommendation_logs]
+        A7[Old /ai/query uses external service first, then local fallback]
+        A8[25-query human-reviewed evaluation with P@5, NDCG@5, latency]
+    end
+
+    B1 --> A1
+    B2 --> A7
+    B3 --> A5
+    B4 --> A2
+    B4 --> A4
+    B5 --> A8
+    A2 --> A3
+    A3 --> A4
+    A4 --> A5
+    A4 --> A6
+```
+
+### Visual: request flow after Day 4
+
+```mermaid
+flowchart TD
+    U[Guest or logged-in traveller] -->|POST /ai/planner| P[Local planner service]
+    P --> E[Extract preferences from query]
+    E --> F[Load destinations from database]
+    F --> G{Hard filters:<br/>budget, duration, region}
+    G -->|0 matches| N[HTTP 200 no_matches<br/>with helpful suggestions]
+    G -->|matches| S[Score quality, style, activities,<br/>season, query words]
+    S --> R{Any preferences found?}
+    R -->|No| PF[HTTP 200 popular_fallback<br/>popular destinations]
+    R -->|Yes| REC[HTTP 200 recommendation<br/>ranked top_k results + reasons]
+    N --> L[(recommendation_logs)]
+    PF --> L
+    REC --> L
+
+    U -->|POST /ai/query| Q[Legacy AI query]
+    Q -->|AI_SERVICE_URL + TOKEN set| X[Try external AI service]
+    X -->|Healthy JSON| OLD[Return external response]
+    X -->|Unconfigured, unreachable,<br/>timeout, or invalid JSON| FB[Local planner fallback<br/>legacy-shaped response + fallback_used=true]
+    FB --> L
+```
+
+### Evaluation summary (D4-04)
+
+| Metric | Baseline result |
+|---|---:|
+| Human-reviewed queries | 25 |
+| Mean Precision@5 | 0.8800 |
+| Mean NDCG@5 | 0.8897 |
+| Hit rate @5 | 1.0000 |
+| Top-1 relevant | 1.0000 |
+| Mean results returned | 4.84 |
+| Latency mean / median / p95 | 337.92 ms / 240.85 ms / 494.60 ms |
+| Latency max (first query, remote DB warm-up) | 1,862.05 ms |
+| Response types | 25 `recommendation` |
+
+Important honest notes from the report:
+
+- Precision@5 uses a denominator of 5, so D4-Q22 (only one destination fits all hard filters)
+  scores 0.20 even though returning that single result is correct; its NDCG@5 is 1.00.
+- D4-Q02 ("Best heritage walk in Bhaktapur for a day") scored 0.20: "for a day" was not
+  parsed as 1-day duration and "heritage walk" was not extracted as an activity, so generated
+  Bhaktapur rows outranked heritage sites.
+- D4-Q09 ("Monsoon waterfall trip in July under 5000") returned the two judged waterfalls first
+  (NDCG@5 1.00) but then three unrelated destinations because waterfall was not a hard activity
+  filter and month is a soft preference (P@5 0.40).
+- "Annapurna region" is not a stored region value, so D4-Q19 matches by style/activity instead
+  of a hard region filter.
+- Latency includes reads from the remote Neon database during local development; it is not a
+  production benchmark or load test.
+
+### Changes made on Day 4
+
+| File | Action | What it does |
+|---|---|---|
+| `backend/app/schemas/planner.py` | Added | Request/response schemas for `POST /ai/planner`, including optional `top_k` (1–20), extracted preference fields, destination result fields, score, reasons, and latency. |
+| `backend/app/services/planner_service.py` | Added | Local deterministic planner: dictionary/pattern extraction for budget, duration, styles, region aliases, activities, month/season, and leftover keywords; hard budget/duration/region filters; soft scoring for style, activities, season, quality, and lexical matches; reason strings; image lookup; graceful empty/unknown/no-match responses; and safe `recommendation_logs` persistence. |
+| `backend/app/api/ai.py` | Changed | Added `POST /ai/planner` with optional guest/Bearer logging, added `_optional_user_id` and `_planner_log`, and changed `POST /ai/query` to try the optional external service first and fall back to the local planner with a legacy-compatible response shape. Sentiment endpoint left unchanged. |
+| `backend/tests/test_planner.py` | Added | 19 tests covering ten sample natural-language queries, every preference field, image/reason output, "May" month disambiguation, empty/unknown/no-match 200 responses, no external AI configuration dependency, request logging fields and latency, guest vs logged-in user logging, and legacy `/ai/query` fallback for unconfigured and unreachable AI service. |
+| `backend/scripts/evaluate_planner.py` | Added | Re-runnable evaluation script that loads the human-reviewed JSON, calls `plan_trip`, computes P@5, NDCG@5, hit/top-1 rates, and latency stats, prints a table, and can save JSON results. |
+| `docs/ghumantey/evaluation/D4_planner_eval_queries.json` | Added | 25 realistic Nepal travel queries with human-reviewed destination ID grades (2/1) and notes, reviewed against real destination records. |
+| `docs/ghumantey/evaluation/D4_planner_eval_results.json` | Added | Full machine-readable output from the final evaluation run: per-query preferences, returned IDs, grades, P@5, NDCG@5, and latency. |
+| `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md` | Added | Plain-language evaluation report with methodology, baseline metrics, full per-query table, known limitations, and honest interpretation. |
+| `docs/ghumantey/ghumantey-workflow.md` | Changed | Added this Day 4 summary, task checklist, before/after and request-flow diagrams, files list, verification results, and remaining gaps; updated current status and later-days running list. |
+| `README.md` | Changed | Updated architecture, AI recommendation, deployment, troubleshooting, limitations, and future-enhancement wording so it no longer says the only way to get recommendations is the MacBook tunnel; documents the local planner and optional external AI service. |
+
+No files were removed on Day 4. No database migration or Neon schema change was made because
+`recommendation_logs` already existed from Day 3.
+
+### Verification results on Day 4
+
+- Backend tests: **38 passed** (19 existing + 19 new planner/fallback tests).
+- Planner evaluation script: 25 queries evaluated; mean Precision@5 **0.8800**, mean NDCG@5
+  **0.8897**, hit rate **1.0000**, mean latency **337.92 ms**, median **240.85 ms**.
+- Frontend production build: passed (`vite build`, existing bundle-size warning only).
+- `git diff --check`: passed; no secrets or database URLs added to the repository.
+- No live Neon writes were made by the evaluation script; planner logging is verified in the
+  isolated SQLite test database.
+
+### What is still not done or blocked after Day 4
+
+- **Unified AI Planner page (D5-01, next day):** `POST /ai/planner` is ready, but the new
+  guest-accessible planner page with natural-language input and example prompts is Day 5 work.
+  The existing page still calls `POST /ai/query` (now backed by local fallback).
+- **Mock `TripAIAssistant` component:** kept installed until Day 5 as planned and not mounted at
+  `/ai-assistant`.
+- **Planner limitations:** rule-based parsing misses some phrasing/synonyms (for example "for a
+  day", "heritage walk", and "Annapurna region" as a hard region), and soft activity matching can
+  add weak results in top 5. See the evaluation report for the detailed list.
+- **Default destination budget/duration data:** some imported/generated rows have odd values or
+  name/category mismatches (for example the 1-day "Annapurna Base Camp (ABC)" duplicate), which
+  can affect ranking quality. Further data cleanup remains a later data task.
+- **External AI service:** still optional and not deployed (the repo's heavy local AI service is
+  not on Render). Day 4 no longer depends on it for guest recommendations, and AWS AI/ML remains
+  deferred as agreed.
+- **D3-02 pilot homestay photos and GitHub push:** still blocked as listed under Day 3; no
+  change on Day 4.
+
+---
+
 ## Running List of Known Items for Later Days
 
 These were found during the baseline audit and are scheduled for their roadmap days. They are not
@@ -489,8 +664,9 @@ hidden: they are still present on Day 1.
 - Day 3 pending finish: upload real owner-approved photos for 5–10 pilot homestays and add
   Cloudinary credentials (D3-02). The upload service, seed script, QA report, and MVP schema
   migration are done.
-- Day 4–5: replace offline-tunnel AI query with a planner that has a local fallback; extract
-  preferences; evaluation set; replace mock assistant widget.
+- Day 5: build the unified guest-accessible AI Planner page, add example prompts, and replace
+  the mock assistant widget. (Day 4 completed the local planner endpoint, `/ai/query` fallback,
+  preference extraction, logging, and 25-query evaluation baseline.)
 - Day 6: replace the browser-only trip plan draft with `saved_trips` / `trip_items` database
   persistence, My Trips, multiple destinations, day split + budget, and printable/shareable plan.
 - Day 7–9: destination detail polish, homestay discovery filters/pagination, enquiry flow.

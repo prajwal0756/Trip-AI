@@ -1,0 +1,1342 @@
+{
+  "eval_version": "d4-planner-eval-v1",
+  "reviewed_on": "2026-12-25",
+  "review_method": "Each query and its relevant destination IDs were reviewed by inspecting the real destination records (district/province, category, travel type, activities, best season, budget, duration, rating). Grades are 2 = highly relevant, 1 = relevant, 0 = not relevant (omitted from judgments).",
+  "summary": {
+    "query_count": 25,
+    "top_k": 5,
+    "mean_precision_at_5": 0.88,
+    "mean_ndcg_at_5": 0.8897,
+    "hit_rate_at_5": 1.0,
+    "top1_relevance_rate": 1.0,
+    "mean_results_returned": 4.84,
+    "latency_ms_mean": 337.92,
+    "latency_ms_median": 240.85,
+    "latency_ms_p95": 494.6,
+    "latency_ms_max": 1862.05,
+    "response_types": {
+      "recommendation": 25
+    }
+  },
+  "queries": [
+    {
+      "id": "D4-Q01",
+      "query": "3 day cultural trip in Kathmandu Valley under NPR 10000 in October",
+      "intent": "Cultural/heritage sightseeing in Kathmandu Valley within 3 days and NPR 10,000 during October.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 1862.05,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 10000,
+        "duration_days": 3,
+        "style": [
+          "cultural"
+        ],
+        "region": "Kathmandu Valley",
+        "activities": [],
+        "month": 10,
+        "month_name": "October"
+      },
+      "results": [
+        {
+          "destination_id": 8,
+          "destination_name": "Pashupatinath Temple",
+          "grade": 2
+        },
+        {
+          "destination_id": 11,
+          "destination_name": "Bhaktapur Durbar Square",
+          "grade": 2
+        },
+        {
+          "destination_id": 9,
+          "destination_name": "Boudhanath Stupa",
+          "grade": 2
+        },
+        {
+          "destination_id": 12,
+          "destination_name": "Patan Durbar Square",
+          "grade": 2
+        },
+        {
+          "destination_id": 7,
+          "destination_name": "Swayambhunath Stupa",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "D4-Q02",
+      "query": "Best heritage walk in Bhaktapur for a day",
+      "intent": "A one-day heritage walk in Bhaktapur.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 1,
+      "precision_at_5": 0.2,
+      "ndcg_at_5": 0.4831,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 292.74,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [
+          "cultural"
+        ],
+        "region": "Bhaktapur",
+        "activities": [],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 11,
+          "destination_name": "Bhaktapur Durbar Square",
+          "grade": 2
+        },
+        {
+          "destination_id": 1426,
+          "destination_name": "Lower Bhaktapur Riverside Camp Hub",
+          "grade": 0
+        },
+        {
+          "destination_id": 1474,
+          "destination_name": "Old Bhaktapur Jungle Buffer Zone Sanctuary",
+          "grade": 0
+        },
+        {
+          "destination_id": 1349,
+          "destination_name": "Old Bhaktapur Riverside Camp Sanctuary",
+          "grade": 0
+        },
+        {
+          "destination_id": 1290,
+          "destination_name": "Old Bhaktapur Monastery & Chorten Sanctuary",
+          "grade": 0
+        }
+      ]
+    },
+    {
+      "id": "D4-Q03",
+      "query": "Snow mountain view in Langtang in April",
+      "intent": "Mountain views in the Langtang/Rasuwa area in April.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 4,
+      "precision_at_5": 0.8,
+      "ndcg_at_5": 0.6952,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 227.76,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [],
+        "region": "Rasuwa",
+        "activities": [],
+        "month": 4,
+        "month_name": "April"
+      },
+      "results": [
+        {
+          "destination_id": 1267,
+          "destination_name": "Lower Rasuwa Riverside Camp Hub",
+          "grade": 2
+        },
+        {
+          "destination_id": 1393,
+          "destination_name": "Old Rasuwa Monastery & Chorten Sanctuary",
+          "grade": 0
+        },
+        {
+          "destination_id": 1218,
+          "destination_name": "Gosaikunda Lake",
+          "grade": 1
+        },
+        {
+          "destination_id": 1436,
+          "destination_name": "Old Rasuwa Riverside Camp Sanctuary",
+          "grade": 1
+        },
+        {
+          "destination_id": 1362,
+          "destination_name": "Upper Rasuwa Riverside Camp Corner",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q04",
+      "query": "2 day hill station sunrise trip near Pokhara in December under 5000",
+      "intent": "Short hill-station/sunrise break near Pokhara in December within NPR 5,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 4,
+      "precision_at_5": 0.8,
+      "ndcg_at_5": 0.8339,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 231.69,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 5000,
+        "duration_days": 2,
+        "style": [
+          "hill"
+        ],
+        "region": "Kaski",
+        "activities": [
+          "sunrise viewing"
+        ],
+        "month": 12,
+        "month_name": "December"
+      },
+      "results": [
+        {
+          "destination_id": 2,
+          "destination_name": "Sarangkot",
+          "grade": 2
+        },
+        {
+          "destination_id": 1,
+          "destination_name": "Phewa Lake",
+          "grade": 0
+        },
+        {
+          "destination_id": 309,
+          "destination_name": "Machhapuchhre Base Camp (MBC)",
+          "grade": 1
+        },
+        {
+          "destination_id": 312,
+          "destination_name": "Kahun Danda",
+          "grade": 2
+        },
+        {
+          "destination_id": 258,
+          "destination_name": "Sededi",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q05",
+      "query": "Budget adventure trip in Kaski for 3 days under 15000",
+      "intent": "Affordable adventure-focused trip in Kaski within 3 days and NPR 15,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.6912,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 227.36,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 15000,
+        "duration_days": 3,
+        "style": [
+          "adventure"
+        ],
+        "region": "Kaski",
+        "activities": [],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 303,
+          "destination_name": "Chhomrong",
+          "grade": 1
+        },
+        {
+          "destination_id": 2,
+          "destination_name": "Sarangkot",
+          "grade": 2
+        },
+        {
+          "destination_id": 1,
+          "destination_name": "Phewa Lake",
+          "grade": 1
+        },
+        {
+          "destination_id": 310,
+          "destination_name": "Annapurna Base Camp (ABC)",
+          "grade": 1
+        },
+        {
+          "destination_id": 309,
+          "destination_name": "Machhapuchhre Base Camp (MBC)",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "D4-Q06",
+      "query": "5 day wildlife safari in Bardiya in November under 20000",
+      "intent": "Wildlife/safari trip in Bardiya in November within 5 days and NPR 20,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.8167,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 226.08,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 20000,
+        "duration_days": 5,
+        "style": [
+          "wildlife"
+        ],
+        "region": "Bardiya",
+        "activities": [
+          "safari"
+        ],
+        "month": 11,
+        "month_name": "November"
+      },
+      "results": [
+        {
+          "destination_id": 1065,
+          "destination_name": "Geruwa River Safari Zone",
+          "grade": 1
+        },
+        {
+          "destination_id": 24,
+          "destination_name": "Bardia National Park",
+          "grade": 2
+        },
+        {
+          "destination_id": 1071,
+          "destination_name": "Bhurigaon Tourist Gateway",
+          "grade": 1
+        },
+        {
+          "destination_id": 1084,
+          "destination_name": "Bardiya Bird Festival Zone",
+          "grade": 2
+        },
+        {
+          "destination_id": 1064,
+          "destination_name": "Karnali River (Chisapani Bridge)",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q07",
+      "query": "Cultural village trip in Ilam in October under 6000",
+      "intent": "Cultural/village experience in Ilam in October within NPR 6,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.9125,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 221.98,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 6000,
+        "duration_days": null,
+        "style": [
+          "cultural",
+          "village"
+        ],
+        "region": "Ilam",
+        "activities": [],
+        "month": 10,
+        "month_name": "October"
+      },
+      "results": [
+        {
+          "destination_id": 75,
+          "destination_name": "Kanyam Tea Estate",
+          "grade": 2
+        },
+        {
+          "destination_id": 21,
+          "destination_name": "Ilam Tea Gardens",
+          "grade": 2
+        },
+        {
+          "destination_id": 84,
+          "destination_name": "Ilam Bazaar",
+          "grade": 2
+        },
+        {
+          "destination_id": 86,
+          "destination_name": "Pashupatinagar",
+          "grade": 2
+        },
+        {
+          "destination_id": 80,
+          "destination_name": "Gajurmukhi",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q08",
+      "query": "Museum and heritage sightseeing in Patan for 1 day",
+      "intent": "One-day museum/heritage sightseeing in Patan (Lalitpur).",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 234.01,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": 1,
+        "style": [
+          "cultural"
+        ],
+        "region": "Lalitpur",
+        "activities": [
+          "sightseeing",
+          "museum"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 12,
+          "destination_name": "Patan Durbar Square",
+          "grade": 2
+        },
+        {
+          "destination_id": 1369,
+          "destination_name": "Old Lalitpur Old Newari Street Sanctuary",
+          "grade": 2
+        },
+        {
+          "destination_id": 1276,
+          "destination_name": "Lower Lalitpur Old Newari Street Hub",
+          "grade": 1
+        },
+        {
+          "destination_id": 1440,
+          "destination_name": "Upper Lalitpur Old Newari Street Corner",
+          "grade": 1
+        },
+        {
+          "destination_id": 45,
+          "destination_name": "Khokana",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q09",
+      "query": "Monsoon waterfall trip in July under 5000",
+      "intent": "Waterfall visit during monsoon (July) within NPR 5,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 2,
+      "precision_at_5": 0.4,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 364.01,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 5000,
+        "duration_days": null,
+        "style": [],
+        "region": null,
+        "activities": [],
+        "month": 7,
+        "month_name": "July"
+      },
+      "results": [
+        {
+          "destination_id": 874,
+          "destination_name": "Bitthad Waterfall",
+          "grade": 2
+        },
+        {
+          "destination_id": 698,
+          "destination_name": "Pachal Waterfall",
+          "grade": 2
+        },
+        {
+          "destination_id": 322,
+          "destination_name": "Tukuche",
+          "grade": 0
+        },
+        {
+          "destination_id": 862,
+          "destination_name": "Badimalika Sunrise Point",
+          "grade": 0
+        },
+        {
+          "destination_id": 807,
+          "destination_name": "Ugratara Bhagwati Temple",
+          "grade": 0
+        }
+      ]
+    },
+    {
+      "id": "D4-Q10",
+      "query": "Religious temple visit in Kathmandu for one day",
+      "intent": "One-day religious/temple visit in Kathmandu.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.7694,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 238.28,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": 1,
+        "style": [
+          "religious"
+        ],
+        "region": "Kathmandu",
+        "activities": [
+          "temple visit"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 8,
+          "destination_name": "Pashupatinath Temple",
+          "grade": 2
+        },
+        {
+          "destination_id": 1472,
+          "destination_name": "Old Kathmandu Ancient Cave Shrine Sanctuary",
+          "grade": 2
+        },
+        {
+          "destination_id": 1464,
+          "destination_name": "Lower Kathmandu Monastery & Chorten Hub",
+          "grade": 1
+        },
+        {
+          "destination_id": 1223,
+          "destination_name": "Upper Kathmandu Ancient Cave Shrine Corner",
+          "grade": 1
+        },
+        {
+          "destination_id": 1327,
+          "destination_name": "Lower Kathmandu Ancient Cave Shrine Hub",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q11",
+      "query": "Family easy trip in Chitwan with nature walk",
+      "intent": "Easy, family-friendly nature/wildlife trip in Chitwan.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 240.51,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [
+          "nature",
+          "family"
+        ],
+        "region": "Chitwan",
+        "activities": [
+          "nature walk"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 5,
+          "destination_name": "Chitwan National Park",
+          "grade": 2
+        },
+        {
+          "destination_id": 1385,
+          "destination_name": "Old Chitwan Community Homestay Sanctuary",
+          "grade": 1
+        },
+        {
+          "destination_id": 1257,
+          "destination_name": "Upper Chitwan Waterfall & Gorge Corner",
+          "grade": 1
+        },
+        {
+          "destination_id": 1375,
+          "destination_name": "Lower Chitwan Riverside Camp Hub",
+          "grade": 1
+        },
+        {
+          "destination_id": 1395,
+          "destination_name": "Upper Chitwan Hill Station Viewpoint Corner",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q12",
+      "query": "Camping and trekking in Manang in April under 50000",
+      "intent": "Trekking/camping trip in Manang in April within NPR 50,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 236.0,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 50000,
+        "duration_days": null,
+        "style": [
+          "trekking"
+        ],
+        "region": "Manang",
+        "activities": [
+          "trekking",
+          "camping"
+        ],
+        "month": 4,
+        "month_name": "April"
+      },
+      "results": [
+        {
+          "destination_id": 385,
+          "destination_name": "Thorong Phedi",
+          "grade": 2
+        },
+        {
+          "destination_id": 384,
+          "destination_name": "Ledar",
+          "grade": 2
+        },
+        {
+          "destination_id": 29,
+          "destination_name": "Thorong La Pass",
+          "grade": 2
+        },
+        {
+          "destination_id": 28,
+          "destination_name": "Manang Valley",
+          "grade": 2
+        },
+        {
+          "destination_id": 27,
+          "destination_name": "Tilicho Lake",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q13",
+      "query": "Adventure paragliding trip in Pokhara for 2 days",
+      "intent": "Short adventure/paragliding trip in Pokhara (Kaski) within 2 days.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 246.85,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": 2,
+        "style": [
+          "adventure"
+        ],
+        "region": "Kaski",
+        "activities": [
+          "paragliding"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 2,
+          "destination_name": "Sarangkot",
+          "grade": 2
+        },
+        {
+          "destination_id": 258,
+          "destination_name": "Sededi",
+          "grade": 1
+        },
+        {
+          "destination_id": 303,
+          "destination_name": "Chhomrong",
+          "grade": 1
+        },
+        {
+          "destination_id": 1,
+          "destination_name": "Phewa Lake",
+          "grade": 1
+        },
+        {
+          "destination_id": 310,
+          "destination_name": "Annapurna Base Camp (ABC)",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q14",
+      "query": "Bird watching and nature walk in Chitwan in winter",
+      "intent": "Chitwan birdwatching/nature winter trip.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 249.22,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [
+          "nature",
+          "wildlife"
+        ],
+        "region": "Chitwan",
+        "activities": [
+          "bird watching",
+          "nature walk"
+        ],
+        "month": 12,
+        "month_name": "December"
+      },
+      "results": [
+        {
+          "destination_id": 5,
+          "destination_name": "Chitwan National Park",
+          "grade": 2
+        },
+        {
+          "destination_id": 1385,
+          "destination_name": "Old Chitwan Community Homestay Sanctuary",
+          "grade": 1
+        },
+        {
+          "destination_id": 1257,
+          "destination_name": "Upper Chitwan Waterfall & Gorge Corner",
+          "grade": 1
+        },
+        {
+          "destination_id": 1375,
+          "destination_name": "Lower Chitwan Riverside Camp Hub",
+          "grade": 1
+        },
+        {
+          "destination_id": 1395,
+          "destination_name": "Upper Chitwan Hill Station Viewpoint Corner",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q15",
+      "query": "Shopping and local food in Kathmandu in September",
+      "intent": "Shopping and local food experience in Kathmandu in September.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 4,
+      "precision_at_5": 0.8,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 240.85,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [
+          "city"
+        ],
+        "region": "Kathmandu",
+        "activities": [
+          "local food",
+          "shopping"
+        ],
+        "month": 9,
+        "month_name": "September"
+      },
+      "results": [
+        {
+          "destination_id": 1217,
+          "destination_name": "Thamel Bazaar",
+          "grade": 2
+        },
+        {
+          "destination_id": 9,
+          "destination_name": "Boudhanath Stupa",
+          "grade": 1
+        },
+        {
+          "destination_id": 1378,
+          "destination_name": "Upper Kathmandu Community Homestay Corner",
+          "grade": 1
+        },
+        {
+          "destination_id": 1288,
+          "destination_name": "Lower Kathmandu Community Homestay Hub",
+          "grade": 1
+        },
+        {
+          "destination_id": 8,
+          "destination_name": "Pashupatinath Temple",
+          "grade": 0
+        }
+      ]
+    },
+    {
+      "id": "D4-Q16",
+      "query": "Luxury comfortable mountain trip in Gandaki",
+      "intent": "Higher-comfort, high-rated mountain trip in Gandaki province.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.7995,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 266.34,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [
+          "luxury"
+        ],
+        "region": "Gandaki",
+        "activities": [],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 3,
+          "destination_name": "Annapurna Base Camp",
+          "grade": 2
+        },
+        {
+          "destination_id": 29,
+          "destination_name": "Thorong La Pass",
+          "grade": 2
+        },
+        {
+          "destination_id": 542,
+          "destination_name": "Larkya La",
+          "grade": 1
+        },
+        {
+          "destination_id": 47,
+          "destination_name": "Ghandruk",
+          "grade": 2
+        },
+        {
+          "destination_id": 400,
+          "destination_name": "Ice Lake (Kicho Tal)",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q17",
+      "query": "4 day pilgrimage trip to Lumbini under 10000",
+      "intent": "Pilgrimage trip to Lumbini province within 4 days and NPR 10,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.6863,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 293.1,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 10000,
+        "duration_days": 4,
+        "style": [
+          "religious"
+        ],
+        "region": "Lumbini",
+        "activities": [
+          "pilgrimage"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 6,
+          "destination_name": "Lumbini",
+          "grade": 2
+        },
+        {
+          "destination_id": 978,
+          "destination_name": "Ramgram Stupa",
+          "grade": 1
+        },
+        {
+          "destination_id": 1140,
+          "destination_name": "Resunga Hill (Gulmi)",
+          "grade": 1
+        },
+        {
+          "destination_id": 1146,
+          "destination_name": "Ridi Bazar (Gulmi Side)",
+          "grade": 1
+        },
+        {
+          "destination_id": 1006,
+          "destination_name": "Gorakshanath Temple (Chaughera)",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q18",
+      "query": "Village homestay experience in Gandaki for 2 days in November",
+      "intent": "Short village/homestay experience in Gandaki in November.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.972,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 268.03,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": 2,
+        "style": [
+          "village"
+        ],
+        "region": "Gandaki",
+        "activities": [
+          "village walk"
+        ],
+        "month": 11,
+        "month_name": "November"
+      },
+      "results": [
+        {
+          "destination_id": 560,
+          "destination_name": "Sirubari",
+          "grade": 2
+        },
+        {
+          "destination_id": 451,
+          "destination_name": "Ghalegaon",
+          "grade": 2
+        },
+        {
+          "destination_id": 49,
+          "destination_name": "Dhampus",
+          "grade": 1
+        },
+        {
+          "destination_id": 454,
+          "destination_name": "Kaulepani",
+          "grade": 2
+        },
+        {
+          "destination_id": 592,
+          "destination_name": "Bhakunde",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "D4-Q19",
+      "query": "7 day trekking trip in Annapurna region",
+      "intent": "Annapurna-area trekking within 7 days.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.7739,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 459.46,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": 7,
+        "style": [
+          "trekking"
+        ],
+        "region": null,
+        "activities": [
+          "trekking"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 441,
+          "destination_name": "Besisahar",
+          "grade": 1
+        },
+        {
+          "destination_id": 4,
+          "destination_name": "Poon Hill",
+          "grade": 2
+        },
+        {
+          "destination_id": 29,
+          "destination_name": "Thorong La Pass",
+          "grade": 2
+        },
+        {
+          "destination_id": 47,
+          "destination_name": "Ghandruk",
+          "grade": 2
+        },
+        {
+          "destination_id": 28,
+          "destination_name": "Manang Valley",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "D4-Q20",
+      "query": "Relaxing boating trip at Rara Lake in May under 35000",
+      "intent": "Relaxing Rara Lake/Mugu trip in May within NPR 35,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 305.23,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 35000,
+        "duration_days": null,
+        "style": [
+          "relaxation",
+          "lake"
+        ],
+        "region": "Mugu",
+        "activities": [
+          "boating"
+        ],
+        "month": 5,
+        "month_name": "May"
+      },
+      "results": [
+        {
+          "destination_id": 16,
+          "destination_name": "Rara Lake",
+          "grade": 2
+        },
+        {
+          "destination_id": 650,
+          "destination_name": "Rara National Park",
+          "grade": 1
+        },
+        {
+          "destination_id": 651,
+          "destination_name": "Murma Top",
+          "grade": 1
+        },
+        {
+          "destination_id": 652,
+          "destination_name": "Chuchemara Hill",
+          "grade": 1
+        },
+        {
+          "destination_id": 653,
+          "destination_name": "Gamgadhi",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q21",
+      "query": "Peaceful lake trip near Pokhara for 2 days in October under 8000",
+      "intent": "Peaceful lake trip near Pokhara in October within 2 days and NPR 8,000.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 4,
+      "precision_at_5": 0.8,
+      "ndcg_at_5": 0.8955,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 239.81,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 8000,
+        "duration_days": 2,
+        "style": [
+          "relaxation",
+          "lake"
+        ],
+        "region": "Kaski",
+        "activities": [],
+        "month": 10,
+        "month_name": "October"
+      },
+      "results": [
+        {
+          "destination_id": 1,
+          "destination_name": "Phewa Lake",
+          "grade": 2
+        },
+        {
+          "destination_id": 256,
+          "destination_name": "Lakeside",
+          "grade": 1
+        },
+        {
+          "destination_id": 36,
+          "destination_name": "Begnas Lake",
+          "grade": 2
+        },
+        {
+          "destination_id": 311,
+          "destination_name": "Pumdikot",
+          "grade": 1
+        },
+        {
+          "destination_id": 258,
+          "destination_name": "Sededi",
+          "grade": 0
+        }
+      ]
+    },
+    {
+      "id": "D4-Q22",
+      "query": "Family wildlife safari in Chitwan under 10000 for 3 days",
+      "intent": "Family wildlife safari in Chitwan within 3 days and NPR 10,000.",
+      "response_type": "recommendation",
+      "returned_count": 1,
+      "relevant_retrieved": 1,
+      "precision_at_5": 0.2,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 231.76,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": 10000,
+        "duration_days": 3,
+        "style": [
+          "family",
+          "wildlife"
+        ],
+        "region": "Chitwan",
+        "activities": [
+          "safari"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 5,
+          "destination_name": "Chitwan National Park",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "D4-Q23",
+      "query": "Adventure trekking in Everest region for 14 days",
+      "intent": "Trekking/adventure trip in the Everest/Solukhumbu region within 14 days.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 0.9125,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 228.12,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": 14,
+        "style": [
+          "adventure",
+          "trekking"
+        ],
+        "region": "Solukhumbu",
+        "activities": [
+          "trekking"
+        ],
+        "month": null,
+        "month_name": null
+      },
+      "results": [
+        {
+          "destination_id": 59,
+          "destination_name": "Sagarmatha National Park",
+          "grade": 2
+        },
+        {
+          "destination_id": 14,
+          "destination_name": "Everest Base Camp",
+          "grade": 2
+        },
+        {
+          "destination_id": 197,
+          "destination_name": "Everest Base Camp (EBC)",
+          "grade": 2
+        },
+        {
+          "destination_id": 198,
+          "destination_name": "Kala Patthar",
+          "grade": 2
+        },
+        {
+          "destination_id": 15,
+          "destination_name": "Namche Bazaar",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "D4-Q24",
+      "query": "Budget friendly nature trip in March with bird watching",
+      "intent": "Affordable nature/birdwatching trip in March.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 503.39,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [
+          "nature",
+          "wildlife",
+          "budget"
+        ],
+        "region": null,
+        "activities": [
+          "bird watching"
+        ],
+        "month": 3,
+        "month_name": "March"
+      },
+      "results": [
+        {
+          "destination_id": 1055,
+          "destination_name": "Chisapani Bridge (Banke side)",
+          "grade": 2
+        },
+        {
+          "destination_id": 948,
+          "destination_name": "Jagadishpur Reservoir",
+          "grade": 2
+        },
+        {
+          "destination_id": 714,
+          "destination_name": "Ghodaghodi Lake",
+          "grade": 2
+        },
+        {
+          "destination_id": 1064,
+          "destination_name": "Karnali River (Chisapani Bridge)",
+          "grade": 2
+        },
+        {
+          "destination_id": 1123,
+          "destination_name": "Swargadwari Mountain Forest",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "D4-Q25",
+      "query": "October trip to Mustang",
+      "intent": "Travel to Mustang district in October.",
+      "response_type": "recommendation",
+      "returned_count": 5,
+      "relevant_retrieved": 5,
+      "precision_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "hit_at_5": true,
+      "top1_relevant": true,
+      "latency_ms": 313.34,
+      "model_version": "ghumantey-local-planner-v1",
+      "preferences": {
+        "budget_npr": null,
+        "duration_days": null,
+        "style": [],
+        "region": "Mustang",
+        "activities": [],
+        "month": 10,
+        "month_name": "October"
+      },
+      "results": [
+        {
+          "destination_id": 37,
+          "destination_name": "Muktinath Temple",
+          "grade": 2
+        },
+        {
+          "destination_id": 322,
+          "destination_name": "Tukuche",
+          "grade": 2
+        },
+        {
+          "destination_id": 346,
+          "destination_name": "Lo Manthang",
+          "grade": 2
+        },
+        {
+          "destination_id": 332,
+          "destination_name": "Muktinath",
+          "grade": 2
+        },
+        {
+          "destination_id": 329,
+          "destination_name": "Kagbeni",
+          "grade": 2
+        }
+      ]
+    }
+  ]
+}
