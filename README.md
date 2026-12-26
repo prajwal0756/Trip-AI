@@ -56,6 +56,8 @@ The frontend communicates with the FastAPI backend. The backend handles authenti
 
 **Day 4 update:** `POST /ai/planner` runs a deterministic local planner inside the backend using the destination database. It does not need a MacBook, Cloudflare Tunnel, or external AI service. The legacy `POST /ai/query` endpoint tries the optional external AI service first and falls back to the same local planner if it is not configured, unreachable, times out, or returns invalid JSON.
 
+**Day 5 update:** the guest-accessible unified Planner page is now `/planner`. It calls `POST /ai/planner`, shows destination cards with image, rating, budget, reasons, activities, feedback buttons, and Add to Trip, and handles loading, empty, offline, error, and no-match states on mobile and desktop. `/ai-assistant` and `/recommendations` redirect to `/planner`, and the old mock chat and obsolete recommendation pages were removed. Feedback is saved through `POST /ai/planner/feedback`, and logged-in Add to Trip uses a minimal bridge `POST /ai/planner/add-to-trip` that saves into a draft `My Nepal trip`; full saved-trip CRUD and the My Trips page remain Day 6 work.
+
 The external AI inference service still runs on a local MacBook and is exposed through Cloudflare Tunnel only when configured; it is optional.
 
 ## 2.1 Architecture Diagram
@@ -412,6 +414,14 @@ The primary Day 4 recommendation endpoint is `POST /ai/planner`. It runs entirel
 
 The local planner needs no extra service, no tunnel, and no API key. Its baseline evaluation covers 25 human-reviewed queries and is documented in `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md` (mean Precision@5 0.8800, mean NDCG@5 0.8897). The report also lists known limitations; these numbers are a baseline, not a claim of production accuracy.
 
+### Unified planner page and Day 5 actions
+
+The frontend route `/planner` is public, so guests can submit a query without logging in. Legacy routes `/ai-assistant` and `/recommendations` redirect to `/planner` while keeping their query string. The navigation has one `Trip Planner` link.
+
+- `POST /ai/planner/feedback` stores `helpful` or `not_helpful` on the planner request's `recommendation_logs` row using the returned `log_id`. Guest logs can receive feedback; logs linked to a logged-in user only accept feedback from that same user.
+- `POST /ai/planner/add-to-trip` requires login. It creates or reuses the logged-in user's draft `SavedTrip` titled `My Nepal trip` and adds one `TripItem` per destination without duplicates. This is a minimal Day 5 bridge for D5-02 because full saved-trips CRUD and My Trips are Day 6 (D6-01).
+- `src/pages/traveler/TripPlan.jsx` remains the browser-only day-by-day draft; the Planner links to it with `Open day-by-day draft`.
+
 ### Legacy `/ai/query` fallback
 
 The existing `POST /ai/query` route still tries the optional external AI service first when `AI_SERVICE_URL` and `AI_SERVICE_TOKEN` are set. If the external service is not configured, unreachable, times out, or returns invalid JSON, the backend automatically uses the local planner and returns a legacy-compatible response with `fallback_used: true`.
@@ -675,11 +685,12 @@ Perform the following checks:
 2. Open the destinations page.
 3. Register a new test account if necessary.
 4. Log in.
-5. Submit a natural-language travel query.
-6. Verify that recommendations are returned.
-7. Open destination information.
-8. Test other available travel-related features.
-9. Check browser and Render logs if any request fails.
+5. Open the Trip Planner (`/planner`) and submit a natural-language travel query.
+6. Verify that destination cards show an image, rating, budget, reasons, and activities, and test the feedback buttons.
+7. Log in and use Add to Trip on a card; verify it says the destination was added (and does not duplicate on a second click).
+8. Open destination information.
+9. Test other available travel-related features.
+10. Check browser and Render logs if any request fails.
 
 ---
 
@@ -804,7 +815,7 @@ Current deployment limitations include:
 5. Production destination image hosting is not yet fully configured.
 6. The sentiment-analysis service is not included in the current production deployment.
 7. Some advanced accommodation functionality may require further implementation and testing.
-8. The unified guest AI Planner page is scheduled for Day 5; Day 4 delivered the backend planner and fallback.
+8. The unified guest AI Planner page is live at `/planner`, but Day 5 only added a minimal logged-in Add to Trip bridge that stores into a draft `My Nepal trip`. Full saved-trip CRUD, multiple destinations/day split, and the My Trips page are scheduled for Day 6. Planner feedback is stored once per planner request (`recommendation_logs.feedback`), not per destination card.
 
 ---
 
@@ -846,8 +857,8 @@ The system allows users to express travel requirements through natural language 
 
 Its architecture separates the frontend, backend, database, and AI inference components, allowing each component to be maintained independently.
 
-The frontend is deployed on Vercel, the backend on Render, and the PostgreSQL database on Neon. Trip recommendations run through the backend's local rule-based planner; the older external AI service remains optional and runs locally through Cloudflare Tunnel when configured.
+The frontend is deployed on Vercel, the backend on Render, and the PostgreSQL database on Neon. Trip recommendations run through the backend's local rule-based planner; the older external AI service remains optional and runs locally through Cloudflare Tunnel when configured. Guests can use the unified `/planner` page, logged-in users can add a destination to a draft trip, and planner feedback is saved on the request log.
 
-This hybrid architecture provides a working deployment without requiring paid cloud infrastructure for AI inference. The Day 4 baseline evaluation and its limitations are documented in `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md`.
+This hybrid architecture provides a working deployment without requiring paid cloud infrastructure for AI inference. The Day 4 baseline evaluation and its limitations are documented in `docs/ghumantey/audit/D4_PLANNER_EVAL_REPORT.md`; Day 5 UI, feedback, and Add to Trip details are recorded in `docs/ghumantey/ghumantey-workflow.md`.
 
 **Ghumantey – Discover Nepal, Intelligently.**

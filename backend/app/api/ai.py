@@ -11,9 +11,20 @@ import requests
 # from functools import lru_cache
 
 from app.core.database import get_db
+from app.core.dependencies import get_current_user
 from app.core.security import verify_token
+from app.models.destination import Destination
+from app.models.recommendation_log import RecommendationLog
+from app.models.saved_trip import SavedTrip, TripItem
 from app.models.user import User
-from app.schemas.planner import PlannerRequest, PlannerResponse
+from app.schemas.planner import (
+    PlannerAddToTripRequest,
+    PlannerAddToTripResponse,
+    PlannerFeedbackRequest,
+    PlannerFeedbackResponse,
+    PlannerRequest,
+    PlannerResponse,
+)
 from app.services.planner_service import (
     log_planner_request,
     plan_trip,
@@ -97,8 +108,8 @@ def _planner_log(
     plan: dict,
     query: str,
     authorization: str,
-) -> None:
-    log_planner_request(
+) -> int | None:
+    return log_planner_request(
         db,
         query_text=plan["query"] or query.strip(),
         preferences=plan["preferences"],
@@ -155,8 +166,153 @@ def ai_planner(
     authorization: str = Header(default=""),
 ):
     plan = plan_trip(db, request.query, request.top_k)
-    _planner_log(db, plan, request.query, authorization)
+    plan["log_id"] = _planner_log(db, plan, request.query, authorization)
     return plan
+
+
+@router.post(
+    "/planner/feedback",
+    response_model=PlannerFeedbackResponse,
+)
+def ai_planner_feedback(
+    request: PlannerFeedbackRequest,
+    db: Session = Depends(get_db),
+    authorization: str = Header(default=""),
+):
+    log = (
+        db.query(RecommendationLog)
+        .filter(RecommendationLog.log_id == request.log_id)
+        .first()
+    )
+    if not log:
+        raise HTTPException(
+            status_code=404,
+            detail="Planner request not found.",
+        )
+
+    requester_id = _optional_user_id(db, authorization)
+    if log.user_id is not None and log.user_id != requester_id:
+        raise HTTPException(
+            status_code=403,
+            detail="You can only give feedback on your own planner request.",
+        )
+
+    log.feedback = request.feedback
+    db.commit()
+    return PlannerFeedbackResponse(
+        log_id=log.log_id,
+        feedback=request.feedback,
+        message="Thanks for your feedback.",
+    )
+
+
+@router.post(
+    "/planner/add-to-trip",
+    response_model=PlannerAddToTripResponse,
+    status_code=201,
+)
+def ai_planner_add_to_trip(
+    request: PlannerAddToTripRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    destination = (
+        db.query(Destination)
+        .filter(Destination.destination_id == request.destination_id)
+        .first()
+    )
+    if not destination:
+        raise HTTPException(
+            status_code=404,
+            detail="Destination not found.",
+        )
+
+    trip = (
+        db.query(SavedTrip)
+        .filter(
+            SavedTrip.user_id == current_user.user_id,
+            SavedTrip.title == "My Nepal trip",
+            SavedTrip.status == "draft",
+        )
+        .order_by(SavedTrip.trip_id.desc())
+        .first()
+    )
+
+    if not trip:
+        trip = SavedTrip(
+            user_id=current_user.user_id,
+            destination_id=destination.destination_id,
+            title="My Nepal trip",
+            duration_days=destination.average_duration_days,
+            budget_npr=(
+                float(destination.estimated_budget_npr)
+                if destination.estimated_budget_npr is not None
+                else None
+            ),
+            notes="Trip draft created from the AI Planner.",
+            status="draft",
+        )
+        db.add(trip)
+        db.flush()
+
+    existing_item = (
+        db.query(TripItem)
+        .filter(
+            TripItem.trip_id == trip.trip_id,
+            TripItem.destination_id == destination.destination_id,
+        )
+        .first()
+    )
+
+    added = False
+    if not existing_item:
+        positions = [
+            row[0]
+            for row in (
+                db.query(TripItem.position)
+                .filter(TripItem.trip_id == trip.trip_id)
+                .all()
+            )
+            if row[0] is not None
+        ]
+        next_position = max(positions) + 1 if positions else 0
+        db.add(
+            TripItem(
+                trip_id=trip.trip_id,
+                destination_id=destination.destination_id,
+                day_number=1,
+                position=next_position,
+                item_type="destination",
+                title=destination.destination_name,
+                notes="Added from the AI Planner.",
+            )
+        )
+        added = True
+
+    if trip.destination_id is None:
+        trip.destination_id = destination.destination_id
+
+    db.commit()
+    db.refresh(trip)
+
+    item_count = (
+        db.query(TripItem)
+        .filter(TripItem.trip_id == trip.trip_id)
+        .count()
+    )
+    return PlannerAddToTripResponse(
+        trip_id=trip.trip_id,
+        trip_title=trip.title,
+        destination_id=destination.destination_id,
+        destination_name=destination.destination_name,
+        added=added,
+        item_count=item_count,
+        message=(
+            f"Added {destination.destination_name} to your trip."
+            if added
+            else f"{destination.destination_name} is already in your trip."
+        ),
+    )
 
 
 def _local_planner_fallback(
@@ -166,7 +322,7 @@ def _local_planner_fallback(
 ) -> dict:
     """Return a legacy /ai/query-shaped response from the local planner."""
     plan = plan_trip(db, query, top_k=10)
-    _planner_log(db, plan, query, authorization)
+    log_id = _planner_log(db, plan, query, authorization)
 
     preferences = plan["preferences"]
     nlp = {
@@ -208,6 +364,7 @@ def _local_planner_fallback(
         "message": plan["message"],
         "model_version": plan["model_version"],
         "latency_ms": plan["latency_ms"],
+        "log_id": log_id,
         "fallback_used": True,
     }
 

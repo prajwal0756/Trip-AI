@@ -27,10 +27,10 @@ export default function TravelerDashboard() {
           Hi {user.fullName.split(' ')[0]}, where to next?
         </h1>
         <Link
-          to="/recommendations"
+          to="/planner"
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-terracotta-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-terracotta-600"
         >
-          <FaMagic size={14} /> Get AI recommendations
+          <FaMagic size={14} /> Open Trip Planner
         </Link>
       </div>
 

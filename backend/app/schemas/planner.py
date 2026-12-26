@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -47,3 +49,29 @@ class PlannerResponse(BaseModel):
     response_type: str
     model_version: str
     latency_ms: float
+    log_id: int | None = None
+
+
+class PlannerFeedbackRequest(BaseModel):
+    log_id: int = Field(gt=0)
+    feedback: Literal["helpful", "not_helpful"]
+
+
+class PlannerFeedbackResponse(BaseModel):
+    log_id: int
+    feedback: str
+    message: str
+
+
+class PlannerAddToTripRequest(BaseModel):
+    destination_id: int = Field(gt=0)
+
+
+class PlannerAddToTripResponse(BaseModel):
+    trip_id: int
+    trip_title: str
+    destination_id: int
+    destination_name: str
+    added: bool
+    item_count: int
+    message: str

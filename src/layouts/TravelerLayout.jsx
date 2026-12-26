@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import {
   FaHome,
-  FaMagic,
   FaMapMarkedAlt,
   FaBed,
   FaCalendarCheck,
@@ -13,7 +12,6 @@ import Sidebar from '../components/layout/Sidebar'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', icon: FaHome, end: true },
-  // { to: '/recommendations', label: 'AI Recommendation', icon: FaMagic },
   // { to: '/destinations', label: 'Destinations', icon: FaMapMarkedAlt },
   // { to: '/homestays', label: 'Homestays', icon: FaBed },
   { to: '/bookings', label: 'Bookings', icon: FaCalendarCheck },

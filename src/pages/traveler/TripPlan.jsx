@@ -172,7 +172,7 @@ export default function TripPlan() {
 
     if (!destinationId) {
       if (!stateDestination) {
-        setError('Choose a destination first from the Trip AI Assistant.')
+        setError('Choose a destination first from the Trip Planner.')
       }
       setLoading(false)
       return
@@ -252,7 +252,7 @@ export default function TripPlan() {
   )
 
   const backToAssistant = {
-    pathname: '/ai-assistant',
+    pathname: '/planner',
     search: query ? `?q=${encodeURIComponent(query)}` : '',
   }
 
@@ -319,15 +319,15 @@ export default function TripPlan() {
           No destination selected
         </h1>
         <p className="mt-2 text-sm text-ink-500">
-          {error || 'Choose a destination from the Trip AI Assistant to create a plan.'}
+          {error || 'Choose a destination from the Trip Planner to create a plan.'}
         </p>
         <Link
           to={backToAssistant}
-          state={query ? { restoreAssistant: true } : undefined}
+          state={query ? { restorePlanner: true } : undefined}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-terracotta-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-terracotta-600"
         >
           <FaArrowLeft size={12} />
-          Back to Trip AI Assistant
+          Back to Trip Planner
         </Link>
       </div>
     )
@@ -338,11 +338,11 @@ export default function TripPlan() {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to={backToAssistant}
-          state={query ? { restoreAssistant: true } : undefined}
+          state={query ? { restorePlanner: true } : undefined}
           className="inline-flex items-center gap-2 text-sm font-medium text-ink-500 transition hover:text-terracotta-500"
         >
           <FaArrowLeft size={12} />
-          Back to Trip AI Assistant
+          Back to Trip Planner
         </Link>
 
         {/* Hero */}
@@ -546,7 +546,7 @@ export default function TripPlan() {
 
             <Link
               to={backToAssistant}
-              state={query ? { restoreAssistant: true } : undefined}
+              state={query ? { restorePlanner: true } : undefined}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-teal-900/20 px-5 py-3 text-sm font-semibold text-teal-900 transition hover:bg-teal-900/5"
             >
               <FaCalendarAlt size={13} />

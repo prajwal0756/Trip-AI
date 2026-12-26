@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { AppProvider } from './context/AppContext'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -18,10 +18,9 @@ import DestinationDetails from './pages/public/DestinationDetails'
 import Homestays from './pages/public/Homestays'
 import HomestayDetails from './pages/public/HomestayDetails'
 import NotFound from './pages/public/NotFound'
-import AIAssistant from './pages/public/AIAssistant'
+import Planner from './pages/public/Planner'
 
 import TravelerDashboard from './pages/traveler/TravelerDashboard'
-import RecommendationForm from './pages/traveler/RecommendationForm'
 import TripPlan from './pages/traveler/TripPlan'
 import Bookings from './pages/traveler/Bookings'
 import Favorites from './pages/traveler/Favorites'
@@ -35,6 +34,11 @@ import OwnerBookings from './pages/owner/OwnerBookings'
 import OwnerReviews from './pages/owner/OwnerReviews'
 import Analytics from './pages/owner/Analytics'
 import OwnerProfile from './pages/owner/OwnerProfile'
+
+function LegacyPlannerRedirect() {
+  const location = useLocation()
+  return <Navigate to={`/planner${location.search}`} replace />
+}
 
 export default function App() {
   return (
@@ -50,15 +54,9 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/destinations" element={<Destinations />} />
-              <Route
-                path="/ai-assistant"
-                element={
-                  <ProtectedRoute role="traveler">
-                    <AIAssistant />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/recommendations" element={<RecommendationForm />} />
+              <Route path="/planner" element={<Planner />} />
+              <Route path="/ai-assistant" element={<LegacyPlannerRedirect />} />
+              <Route path="/recommendations" element={<LegacyPlannerRedirect />} />
               <Route
                 path="/trip-plan"
                 element={
@@ -81,7 +79,6 @@ export default function App() {
               }
             >
               <Route path="/dashboard" element={<TravelerDashboard />} />
-              {/* <Route path="/recommendations" element={<RecommendationForm />} /> */}
               <Route path="/bookings" element={<Bookings />} />
               <Route path="/favorites" element={<Favorites />} />
               <Route path="/reviews" element={<Reviews />} />

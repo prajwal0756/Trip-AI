@@ -16,13 +16,15 @@ it was checked — before committing the day's work.
 - **Baseline tag:** `pre-mvp-baseline`
 - **Completed:** Day 0 (baseline snapshot), Day 1 (D1-01 to D1-05), Day 2 (D2-01 to D2-06),
   Day 3 (D3-01, D3-03, D3-04; D3-02 partially prepared and waiting for real owner photos
-  plus Cloudinary credentials), and Day 4 (D4-01 to D4-04 — local trip planner, fallback,
-  request logging, and 25-query baseline evaluation)
-- **Next:** Day 5 — unified guest-accessible AI Planner page (D5-01) and replacing the mock
-  assistant widget on its scheduled day
-- **Git note:** Day 1 commit `7142f79` is saved locally on `mvp/20-day-build`. GitHub rejected
-  the branch push because the saved token lacks the `workflow` scope needed to upload the CI
-  file. The user will push later; development continues locally.
+  plus Cloudinary credentials), Day 4 (D4-01 to D4-04 — local trip planner, fallback,
+  request logging, and 25-query baseline evaluation), and Day 5 (D5-01 to D5-04 — unified
+  guest `/planner` page, result cards with feedback and minimal Add to Trip, loading/error/
+  offline/empty states, route consolidation, and mock chat removal)
+- **Next:** Day 6 — full saved-trips CRUD and My Trips page (D6-01), expanding the Day 5
+  minimal Add to Trip draft bridge into real multiple-destination trip planning
+- **Git note:** Development stays local on `mvp/20-day-build` (Day 1–5 verified locally; no
+  push until the user asks). GitHub rejected the earlier branch push because the saved token
+  lacks the `workflow` scope needed to upload the CI file. The user will push later.
 
 ---
 
@@ -656,6 +658,206 @@ No files were removed on Day 4. No database migration or Neon schema change was 
 
 ---
 
+## Day 5 — Unified Guest AI Planner Page, Result Cards, States, and Route Consolidation
+
+### In simple words
+
+Day 5 turned the backend planner from Day 4 into the visible travel-planning experience. A
+visitor can now open `/planner` without an account, type a trip in plain language (or click an
+example prompt), and see real ranked destination cards from the local planner. Each card shows
+an image, rating, budget, trip length, best season, match reasons, activities, feedback buttons,
+a link to view the destination, a link to the browser day-by-day draft, and an Add to Trip
+button. Guests can give feedback and explore; Add to Trip asks them to log in first. Logged-in
+travellers can save a destination into a draft `My Nepal trip`.
+
+We also replaced the old split experience: `/ai-assistant` and `/recommendations` now redirect
+to `/planner` while keeping the query string, the navigation has one `Trip Planner` link, and
+the old mock chat and obsolete recommendation files were deleted. Every state has a visible
+screen (loading skeleton, error with retry, offline banner, empty initial state, no matches, and
+popular fallback), and the page was checked at desktop width and 375px mobile width.
+
+### Task checklist
+
+| Task | What it covers | Status | How it was checked |
+|---|---|---|---|
+| D5-01 | Build unified AI Planner page (guest accessible) with NL input and example prompts | Done | New public `/planner` route and `Planner.jsx`; clicking an example fills the textarea; guest query returned real ranked cards without login; desktop and 375px layouts verified. |
+| D5-02 | Build recommendation result cards with reason, image, budget, rating, add-to-trip and feedback | Done (with Day 6 bridge note) | Cards show image, rating, budget, duration/season, reasons, activities, details/draft links, feedback, and Add to Trip. Feedback persists on `recommendation_logs.feedback`; logged-in Add to Trip persists a draft trip and item without duplicates. Because full saved-trip CRUD is D6-01, Day 5 added a minimal `POST /ai/planner/add-to-trip` bridge that creates/reuses a draft titled `My Nepal trip`. |
+| D5-03 | Add planner loading, error, empty and offline states with mobile responsiveness | Done | Verified loading skeleton, empty-query alert, no-match suggestions, popular fallback, offline banner + offline submit error, backend-down connection error + successful retry, and 375px mobile without horizontal overflow. |
+| D5-04 | Consolidate `/ai-assistant` and `/recommendations` into single Planner route; remove mock chat | Done | Both old routes redirect to `/planner` and preserve `?q=`; Navbar/Footer/Home/Dashboard point to `/planner`; mock chat and obsolete recommendation files deleted. |
+
+### Visual summary of Day 5 changes
+
+```mermaid
+flowchart LR
+    subgraph Before["Before Day 5"]
+        B1[Guest or traveller] --> B2[/ai-assistant page<br/>old AI query flow]
+        B1 --> B3[/recommendations page<br/>old preference form]
+        B1 --> B4[Mock chat widget<br/>kept on disk]
+        B5[Nav had multiple planner-style entry points]
+    end
+
+    subgraph After["After Day 5"]
+        A1[Guest or logged-in traveller] --> A2[/planner<br/>single public page]
+        A2 --> A3[POST /ai/planner<br/>ranked destination cards]
+        A3 --> A4[Feedback<br/>recommendation_logs.feedback]
+        A3 --> A5[Add to Trip<br/>logged-in only -> draft SavedTrip]
+        A2 --> A6[Open day-by-day draft<br/>-> /trip-plan]
+        A7[/ai-assistant and /recommendations/] -->|redirect, keep query| A2
+        A8[Navbar: one Trip Planner link] --> A2
+        A9[Mock chat and old recommendation files] -->|deleted| X[Removed]
+    end
+```
+
+### Visual: planner user and request flow after Day 5
+
+```mermaid
+sequenceDiagram
+    actor Guest
+    actor Traveller
+    participant UI as /planner React page
+    participant API as FastAPI /ai/planner*
+    participant DB as Neon PostgreSQL
+    Guest->>UI: submit plain-language query
+    UI->>API: POST /ai/planner (query, top_k=6)
+    API->>DB: read destinations + insert recommendation_logs
+    API-->>UI: results, preferences, log_id
+    UI-->>Guest: ranked cards with image, rating, budget, reasons, activities
+    Guest->>UI: click Yes or No feedback
+    UI->>API: POST /ai/planner/feedback (log_id, feedback)
+    API->>DB: update recommendation_logs.feedback after ownership check
+    API-->>UI: 200 saved (or 403 for another user's log)
+    Traveller->>UI: click Add to trip
+    UI->>API: POST /ai/planner/add-to-trip (destination_id + Bearer token)
+    API->>DB: find/create draft SavedTrip "My Nepal trip" + add TripItem if new
+    API-->>UI: added true/false, item_count
+    UI-->>Traveller: In your trip / duplicate message
+    Guest->>UI: click Log in to add
+    UI-->>Guest: redirect to /login with toast
+```
+
+### Visual: planner page states (D5-03)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Empty
+    Empty --> Loading: submit valid query
+    Loading --> Results: 200 with matches
+    Loading --> NoMatches: 200 no_matches
+    Loading --> PopularPicks: 200 popular_fallback
+    Loading --> Error: server unreachable / offline
+    Error --> Loading: Try again
+    Results --> OfflineBanner: browser goes offline
+    OfflineBanner --> Loading: after reconnect, Try again
+    OfflineBanner --> Error: submit while offline
+    Results --> Loading: submit a new query
+```
+
+### Changes made on Day 5
+
+#### Backend
+
+| File | Action | What it does |
+|---|---|---|
+| `backend/app/schemas/planner.py` | Changed | Adds `log_id` to planner responses and adds schemas for planner feedback and the minimal Add to Trip bridge (`PlannerFeedbackRequest/Response`, `PlannerAddToTripRequest/Response`). |
+| `backend/app/api/ai.py` | Changed | `POST /ai/planner` now returns the saved log ID; added `POST /ai/planner/feedback` (validates feedback, checks ownership for user-linked logs, allows guest logs) and `POST /ai/planner/add-to-trip` (login required, validates destination, creates/reuses the user's draft `My Nepal trip`, avoids duplicate items). Legacy `/ai/query` fallback also includes `log_id`. |
+| `backend/tests/test_day5_planner_actions.py` | Added | 6 isolated tests covering feedback persistence/validation/ownership and Add to Trip auth, destination validation, duplicate prevention, and user isolation. |
+
+#### Frontend
+
+| File | Action | What it does |
+|---|---|---|
+| `src/pages/public/Planner.jsx` | Added | New public `/planner` page: plain-language textarea, clickable example prompts, URL/session restore, real result cards with required fields, feedback, Add to Trip login handling, day-plan draft link, loading skeleton, error/retry, offline banner, empty and no-match/popular states, and responsive layout. |
+| `src/App.jsx` | Changed | Added public `/planner` route; old `/ai-assistant` and `/recommendations` now redirect to `/planner` through `LegacyPlannerRedirect`, preserving query strings; removed old page imports/protected route. |
+| `src/components/layout/Navbar.jsx` | Changed | Replaced planner/assistant links with one `Trip Planner` link to `/planner`. |
+| `src/components/layout/Footer.jsx` | Changed | Footer `Trip Planner` link now points to `/planner`. |
+| `src/pages/public/Home.jsx` | Changed | Home search and CTA now navigate to `/planner`. |
+| `src/pages/traveler/TravelerDashboard.jsx` | Changed | Dashboard planner CTA now navigates to `/planner`. |
+| `src/pages/traveler/TripPlan.jsx` | Changed | Back/navigation links return to `/planner` and use `restorePlanner` state so the previous results can be restored. |
+| `src/layouts/TravelerLayout.jsx` | Changed | Removed the stale commented `/recommendations` sidebar link and its unused icon import. |
+
+#### Removed frontend files
+
+| File | Action | Why it was safe to remove |
+|---|---|---|
+| `src/pages/public/AIAssistant.jsx` | Removed | Old assistant page replaced by `/planner`; old route now redirects. |
+| `src/pages/traveler/TripAIAssistant.jsx` | Removed | Mock chat widget retired on Day 5 as planned; not mounted anywhere. |
+| `src/pages/traveler/RecommendationForm.jsx` | Removed | Obsolete preference form page replaced by the unified planner. |
+| `src/components/cards/RecommendationCard.jsx` | Removed | Only used by the removed old recommendation pages; new Planner card is in `Planner.jsx`. |
+| `src/data/recommendations.js` | Removed | Old static mock recommendation data used only by removed files. |
+
+#### Documentation
+
+| File | Action | What it does |
+|---|---|---|
+| `docs/ghumantey/ghumantey-workflow.md` | Changed | Added this Day 5 summary, checklist, before/after and request/state diagrams, files list, verification results, and honest limitations; updated current status and running list. |
+| `README.md` | Changed | Added Day 5 planner update, documented `/planner`, legacy redirects, feedback and minimal Add to Trip endpoints, updated test steps and limitations. |
+
+No database migration or Neon schema change was needed because `recommendation_logs`,
+`saved_trips`, and `trip_items` already existed from Day 3.
+
+### Verification results on Day 5
+
+- Backend tests: **44 passed** (19 existing + 19 Day 4 + 6 new Day 5 tests); only existing
+  dependency deprecation warnings.
+- Frontend production build: passed (`vite build`, 1300 modules, existing chunk-size warning
+  only).
+- Live local browser verification against the local backend and real Neon data:
+  - **Guest D5-01/D5-02:** opened `/planner`, clicked the Chitwan example (filled the box),
+    submitted as a guest, and got one real ranked card for `Chitwan National Park` with image
+    `/destination-images/img5.jpg`, rating 4.7, NPR 8,000 budget, 3 days, Oct-Mar, match
+    reasons, and activities; no console errors on success.
+  - **Feedback:** guest `Yes` saved `recommendation_logs.feedback = 'helpful'` for the planner
+    log (`log_id` 6) and showed `Feedback saved`; database row confirmed.
+  - **Guest Add to Trip:** clicking `Log in to add` redirected to `/login` with the toast
+    “Log in to save this destination to your trip.”
+  - **D5-04 redirects:** `/ai-assistant?q=...` and `/recommendations?q=...` both redirected to
+    `/planner?q=...`, kept the query string, and rendered results; Navbar showed one
+    `Trip Planner` link.
+  - **D5-03 states:** loading skeleton observed while a request was in flight; empty query
+    showed a clear alert; strict low-budget query showed `No exact matches` with suggestions;
+    gibberish query showed `Popular picks` with 6 destinations; offline simulation showed the
+    offline banner and a retryable connection error; stopping the backend showed the connection
+    error and clicking `Try again` after restart returned 6 results.
+  - **Mobile/desktop:** at 375×812 there was no horizontal overflow (`scrollWidth` 375,
+    `scrollHeight` 3219, card width 343px), image/rating/actions were present, and console
+    errors were empty; desktop was visually checked and full-page screenshot reviewed.
+  - **Logged-in Add to Trip (temporary QA user):** login through the UI worked; Add to Trip
+    returned 201 with `trip_id` 2, `added: true`, `item_count: 1`; database had one draft
+    `saved_trips` row (`My Nepal trip`) and one `trip_items` row for destination 5. Clicking
+    again after reload returned `added: false`, `item_count: 1`, with
+    “Chitwan National Park is already in your trip.” and no duplicate item.
+  - **Feedback ownership and auth:** user-linked planner log accepted feedback from its owner
+    (200), rejected guest feedback (403) and another logged-in user's feedback (403); guest
+    Add to Trip returned 401 without a token.
+  - **QA cleanup:** both temporary QA users and all QA-created rows (2 users, 1 saved trip,
+    1 trip item, and 10 QA logs — 9 guest logs plus the user log) were deleted afterward,
+    restoring baseline counts: 10 users, 1 saved trip, 1 trip item, logs 1–4. No schema or
+    migration change was made.
+- `git diff --check`: passed.
+
+### What is still not done or blocked after Day 5
+
+- **Full saved-trip CRUD and My Trips (Day 6, D6-01):** Day 5's Add to Trip is intentionally a
+  minimal bridge because D5-02 depends on D6-01. It always uses the single draft title
+  `My Nepal trip`, creates a `SavedTrip` if missing, and adds one `TripItem` per destination.
+  There is still no My Trips page, trip picker/rename/delete, multiple trip support, day split,
+  or printable/shareable plan UI.
+- **Feedback scope:** `recommendation_logs.feedback` stores one value per planner request log,
+  not one value per destination card. After a traveller clicks Yes/No, all cards in that
+  result set show the saved state; the backend has no per-destination feedback table yet.
+- **Offline behaviour note:** the offline banner keeps current results visible until a new
+  search is attempted. Submitting while offline shows a retryable connection error instead of
+  silently failing or showing a blank page.
+- **Planner quality limits:** the Day 4 rule-based parsing/ranking limitations remain
+  unchanged (for example “for a day”, “heritage walk”, “Annapurna region” as a hard region, and
+  soft activity matches). The D4 evaluation report still applies.
+- **External AI service:** still optional, undeployed, and not required for the planner; AWS
+  AI/ML remains deferred.
+- **D3-02 pilot homestay photos and GitHub push:** still blocked as listed under Day 3. No
+  push was made on Day 5.
+
+---
+
 ## Running List of Known Items for Later Days
 
 These were found during the baseline audit and are scheduled for their roadmap days. They are not
@@ -664,11 +866,12 @@ hidden: they are still present on Day 1.
 - Day 3 pending finish: upload real owner-approved photos for 5–10 pilot homestays and add
   Cloudinary credentials (D3-02). The upload service, seed script, QA report, and MVP schema
   migration are done.
-- Day 5: build the unified guest-accessible AI Planner page, add example prompts, and replace
-  the mock assistant widget. (Day 4 completed the local planner endpoint, `/ai/query` fallback,
-  preference extraction, logging, and 25-query evaluation baseline.)
-- Day 6: replace the browser-only trip plan draft with `saved_trips` / `trip_items` database
-  persistence, My Trips, multiple destinations, day split + budget, and printable/shareable plan.
+- Day 5 (completed): unified guest-accessible `/planner` page, example prompts, result cards
+  with feedback and minimal Add to Trip, states/mobile responsiveness, legacy route redirects,
+  and removal of the mock chat/obsolete recommendation files. See the Day 5 section above.
+- Day 6: replace the browser-only trip plan draft with full `saved_trips` / `trip_items`
+  database CRUD, expand the Day 5 minimal Add to Trip draft bridge (`My Nepal trip`), add My
+  Trips, multiple destinations, day split + budget, and printable/shareable plan.
 - Day 7–9: destination detail polish, homestay discovery filters/pagination, enquiry flow.
 - Day 10–15: traveler area, owner onboarding/admin approval, real owner dashboard, homestay
   reviews.
